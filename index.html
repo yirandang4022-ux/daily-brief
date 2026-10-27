@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>(function(){var I='2026-12-17';function c(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v&&v.date&&v.date>I&&location.search.indexOf('v='+v.date)<0)location.replace(location.pathname+'?v='+v.date)}).catch(function(){})}catch(e){}}c();addEventListener('pageshow',function(e){if(e.persisted)c()});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')c()});})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dawn 晨讯</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<style>
+/* Layout: a morning wire. Masthead with world clocks, a "today's three" strip, a week agenda, then one column of regional desks; a fixed audio bar reads the whole brief aloud. */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#121a24; --muted:#586474; --rule:#d3dae2;
+  --accent:#2448b8; --accent-soft:#e3e9fb; --onair:#b97a06; --onair-soft:#fbf0d9;
+  --ctx:#f4f6f9;
+  --f-display:"Noto Serif SC","Songti SC","SimSun",serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#17202a; --ink:#e6ebf1; --muted:#93a1b1; --rule:#273341;
+  --accent:#88a3ff; --accent-soft:#1e2a4a; --onair:#f0b43c; --onair-soft:#3a2d12; --ctx:#121a22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#17202a; --ink:#e6ebf1; --muted:#93a1b1; --rule:#273341;
+  --accent:#88a3ff; --accent-soft:#1e2a4a; --onair:#f0b43c; --onair-soft:#3a2d12; --ctx:#121a22; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 24px}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* masthead */
+.mast{display:grid;gap:14px;border-bottom:3px solid var(--ink);padding-bottom:16px}
+.mast h1{font-family:var(--f-display);font-weight:900;font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0;letter-spacing:.02em}
+.mast h1 span{font-family:var(--f-mono);font-weight:600;font-size:.42em;letter-spacing:.12em;color:var(--accent);vertical-align:.55em;margin-left:.4em}
+.dateline{font-family:var(--f-mono);font-size:13px;color:var(--muted);letter-spacing:.04em}
+.clocks{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.clocks b{color:var(--ink);font-weight:600}
+
+/* top three */
+.top{margin-top:18px;display:grid;gap:10px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:t}
+.top li{counter-increment:t;display:grid;grid-template-columns:2.2em 1fr;gap:4px;font-size:17px;line-height:1.6}
+.top li::before{content:counter(t);font-family:var(--f-display);font-weight:900;font-size:26px;line-height:1.1;color:var(--accent)}
+
+/* agenda */
+.agenda{margin-top:22px;background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px 16px}
+.agenda table{width:100%;border-collapse:collapse;font-size:14px}
+.agenda td{padding:5px 0;vertical-align:top;border-top:1px dashed var(--rule)}
+.agenda tr:first-child td{border-top:0}
+.agenda td.d{font-family:var(--f-mono);white-space:nowrap;padding-right:14px;color:var(--accent);font-variant-numeric:tabular-nums;width:1%}
+.agenda .today td.d::after{content:"";color:var(--onair);font-family:var(--f-body);font-weight:700}
+
+/* sections */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);border-bottom:1px solid var(--rule);
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:10px;margin-top:0}
+nav.toc::-webkit-scrollbar{display:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:16;background:var(--bg)}
+.chip{flex:0 0 auto;display:inline-flex;align-items:stretch;border:1px solid var(--rule);background:var(--surface);border-radius:999px;overflow:hidden}
+.chip a{font-size:14px;text-decoration:none;color:var(--ink);padding:5px 6px 5px 12px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chip a small{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.chip a:only-child{padding-right:12px}
+.chip a{padding-right:12px}
+.player audio{flex:1 1 260px;min-width:0;width:100%;height:40px}
+.pl-label{font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
+.pod-lang{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex:0 0 auto}
+.pod-lang button{font:500 13px var(--f-body);background:transparent;color:var(--ink);border:0;padding:3px 10px;cursor:pointer}
+.pod-lang button+button{border-left:1px solid var(--ink)}
+.pod-lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chip button{border:0;border-left:1px solid var(--rule);background:transparent;color:var(--accent);font-size:12px;padding:0 10px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip button:hover,.chip.on button{background:var(--accent);color:var(--surface)}
+.chip.on{border-color:var(--accent)}
+section.desk,#highlights{scroll-margin-top:72px}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section.desk{margin-top:38px}
+.desk-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.desk-head h2{font-family:var(--f-display);font-weight:900;font-size:26px;margin:0;letter-spacing:.03em}
+.desk-head h2 small{font-family:var(--f-mono);font-weight:400;font-size:12.5px;color:var(--muted);letter-spacing:.08em;margin-left:10px}
+.desk-head .meta{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn-mini{font:500 13px var(--f-body);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:2px 10px;cursor:pointer}
+.btn-mini:hover{border-color:var(--accent);color:var(--accent)}
+
+article.item{padding:18px 0 20px;border-bottom:1px solid var(--rule);display:grid;gap:8px;scroll-margin-top:72px;transition:background .2s}
+article.item.reading{background:var(--onair-soft);box-shadow:-10px 0 0 var(--onair-soft),10px 0 0 var(--onair-soft)}
+article.item h3{font-family:var(--f-display);font-weight:600;font-size:20px;line-height:1.45;margin:0;text-wrap:balance}
+article.item .en{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);line-height:1.5}
+article.item p{margin:0;max-width:65ch}
+.ctx{background:var(--ctx);border-left:3px solid var(--accent);padding:10px 14px;font-size:15px;color:var(--ink);max-width:65ch}
+.ctx .lab{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;color:var(--accent);margin-bottom:2px}
+.why{font-size:15px;color:var(--muted)}
+.why b{color:var(--ink);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-family:var(--f-mono);font-size:12px;background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:3px}
+.src{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.src a{text-decoration:none;border-bottom:1px solid currentColor}
+
+/* holidays */
+.cult-list{display:grid;gap:0}
+.hol{display:grid;grid-template-columns:6.4em 1fr;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--rule);scroll-margin-top:72px;transition:background .2s}
+.hol.reading{background:var(--onair-soft);box-shadow:-10px 0 0 var(--onair-soft),10px 0 0 var(--onair-soft)}
+.hol .when{font-family:var(--f-mono);font-size:13px;color:var(--accent);line-height:1.35;font-variant-numeric:tabular-nums}
+.hol .when small{display:block;color:var(--muted);font-size:11.5px}
+.hol .when .soon{color:var(--onair);font-weight:600}
+.hol .what{min-width:0;display:grid;gap:6px}
+.hol .name{font-family:var(--f-display);font-weight:600;font-size:17px;line-height:1.4;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.hol .name .alt{font-family:var(--f-mono);font-weight:400;font-size:12px;color:var(--muted)}
+.hol .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cc{font-family:var(--f-mono);font-size:11.5px;border:1px solid var(--rule);color:var(--muted);padding:0 6px;border-radius:3px}
+.off{font-size:12px;font-weight:600;color:var(--onair);background:var(--onair-soft);padding:0 8px;border-radius:3px}
+.hol p{margin:0;max-width:65ch;font-size:15px}
+.hol .tip{font-size:14px;color:var(--muted);max-width:65ch}
+.hol .tip b{color:var(--ink);font-weight:500}
+@media (max-width:480px){.hol{grid-template-columns:1fr}.hol .when small{display:inline;margin-left:6px}}
+footer{margin-top:40px;font-size:13px;color:var(--muted);max-width:65ch}
+
+/* player */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--rule);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.player-in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.play{font:700 15px var(--f-body);background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:8px 18px;cursor:pointer;min-width:7.5em}
+.play.on{background:var(--onair);color:#1a1205}
+.stop{font:500 14px var(--f-body);background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:7px 14px;cursor:pointer}
+.player select{font:14px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:5px 6px}
+.now{flex:1 1 200px;min-width:0;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now b{color:var(--onair)}
+.mast-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lang{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang button{font:500 13px var(--f-body);background:transparent;color:var(--ink);border:0;padding:3px 12px;cursor:pointer}
+.lang button+button{border-left:1px solid var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.en-line{display:block}
+.sub{color:var(--muted);font-size:.92em}
+.en-p{max-width:65ch;line-height:1.65}
+p.en-p{margin:0}
+.ctx .en-p.sub{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule)}
+.why .en-p.sub{margin-top:2px}
+.top li .sub{font-size:15px;margin-top:2px}
+.agenda .today td.d::after{content:attr(data-today)}
+.agenda td .sub{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:480px){.desk-head h2{font-size:22px} article.item h3{font-size:18px}}
+</style>
+
+<style>
+body{margin:0}
+.audio-files{margin-top:22px;display:grid;gap:8px}
+.audio-files .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.audio-files .row span{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;color:var(--muted);min-width:4em}
+.audio-files audio{flex:1 1 240px;max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="mast-top"><div class="dateline" id="dateline"></div><div class="lang" role="group" aria-label="Language 语言"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="both">双语</button><button type="button" data-lang="en">EN</button></div></div>
+    <h1>Dawn 晨讯<span>DAILY WIRE</span></h1>
+    <div class="clocks" id="clocks" aria-label="出刊时各地时间"></div>
+  </header>
+  <nav class="toc" id="toc" aria-label="版块导航 Sections"></nav>
+
+  <section class="top" id="highlights" aria-labelledby="top-h">
+    <div class="eyebrow" id="top-h"></div>
+    <ol id="top"></ol>
+  </section>
+
+  <section class="agenda" aria-labelledby="ag-h">
+    <div class="eyebrow" id="ag-h" style="margin-bottom:6px"></div>
+    <table><tbody id="agenda"></tbody></table>
+  </section>
+
+  
+  <main id="desks"></main>
+
+  <footer id="foot"></footer>
+</div>
+
+<div class="player" role="region" aria-label="播客 Podcast" id="player" hidden>
+  <div class="player-in">
+    <span class="pl-label" id="pl-label">今日播客</span>
+    <div class="pod-lang" id="pod-lang" role="group" aria-label="播客语言 Podcast language"><button type="button" data-pl="zh">中文</button><button type="button" data-pl="en">EN</button></div>
+    <audio id="pod" controls preload="none"></audio>
+  </div>
+</div>
+
+<!-- BRIEF-DATA:START -->
+<script id="brief-data" type="application/json">{
+ "edition": "2026-12-17",
+ "editionTime": "2026-12-17T07:00:00+01:00",
+ "top": [
+  "习近平与特朗普在迈阿密G20期间共进私人晚宴，北京称美方愿扩大对华芯片出口并重申台湾政策不变。",
+  "印度与欧盟签署自贸协定，覆盖约20亿人口，被称为「协议之母」。",
+  "美国众议院民主党推出AI监管蓝图，G20暴露各国在AI监管上的分歧。"
+ ],
+ "top_en": [
+  "Xi and Trump held a private dinner at the Miami G20. Beijing says Washington is open to more chip exports and that its Taiwan policy is unchanged.",
+  "India and the EU signed a free trade deal covering about 2 billion people, billed as the 'mother of all deals'.",
+  "House Democrats unveiled an AI regulation blueprint, while the G20 showed deep splits over how to regulate AI."
+ ],
+ "agenda": [
+  {
+   "d": "12-24",
+   "t": "平安夜,比利时、德国、法国等多数家庭聚餐庆祝",
+   "en": "Christmas Eve, widely marked with family dinners across Europe"
+  },
+  {
+   "d": "02-01",
+   "t": "欧洲央行行长拉加德卸任,德科斯接任(2月)",
+   "en": "Pablo Hernandez de Cos takes over as ECB president (February)"
+  }
+ ],
+ "desks": [
+  {
+   "id": "be",
+   "name": "比利时",
+   "nameEn": "Belgium",
+   "en": "BELGIUM",
+   "tz": "Europe/Brussels",
+   "tzLabel": "布鲁塞尔",
+   "tzLabelEn": "Brussels",
+   "items": [
+    {
+     "zh": "失业救济限期将使最多2.65万人陷入贫困",
+     "en": "Limits on unemployment benefits could push up to 26,500 below the poverty line",
+     "body": "鲁汶大学教授Wim Van Lancker的一项新研究估计，失业救济金限期措施将使2.4万至2.65万人跌破贫困线，其中约5000人是儿童。研究强调，本来就贫困的人会陷得更深。",
+     "body_en": "A new study by KU Leuven professor Wim Van Lancker estimates that the time limit on unemployment benefits will push 24,000 to 26,500 people below the poverty line. About 5,000 of them are children. It stresses that people already poor will sink deeper.",
+     "ctx": "比利时联邦政府近年改革失业保险，对领取期限设限，引发工会和社会组织批评。此类研究是政策辩论的重要依据。",
+     "ctx_en": "Belgium's federal government has reformed unemployment insurance by limiting how long benefits can be drawn, drawing criticism from unions and social groups. Studies like this feed the policy debate.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "poverty",
+      "unemployment benefits",
+      "KU Leuven"
+     ],
+     "topics": [
+      "比利时本地生活",
+      "宏观经济"
+     ],
+     "thread": "比利时财政与欧盟规则",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "WimVanLancker"
+      },
+      {
+       "type": "机构",
+       "name": "鲁汶大学"
+      },
+      {
+       "type": "国家",
+       "name": "比利时"
+      }
+     ],
+     "sources": [
+      {
+       "n": "VRT NWS",
+       "u": "https://vrtnws.be/p.XEVVZaj67"
+      }
+     ]
+    },
+    {
+     "zh": "Stay Close在鲁汶试点一年后扩展至安特卫普和根特",
+     "en": "Stay Close expands from Leuven to Antwerp and Ghent",
+     "body": "非营利组织Stay Close在鲁汶运作一年后，将业务扩展到安特卫普和根特。它向有空房的居民征集寄宿家庭，让住院病人的家属照护者有地方落脚。",
+     "body_en": "After a first year in Leuven, the non-profit Stay Close is expanding to Antwerp and Ghent. It asks residents with a spare room to host family caregivers whose loved ones are in hospital.",
+     "ctx": "该项目从鲁汶起步，针对异地就医家属住宿难、费用高的问题。",
+     "ctx_en": "The project began in Leuven to address the cost and difficulty of finding lodging for relatives of hospital patients.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Stay Close",
+      "caregivers",
+      "Leuven"
+     ],
+     "topics": [
+      "比利时本地生活"
+     ],
+     "thread": "鲁汶本地生活",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "StayClose"
+      },
+      {
+       "type": "机构",
+       "name": "鲁汶"
+      }
+     ],
+     "sources": [
+      {
+       "n": "VRT NWS",
+       "u": "https://vrtnws.be/p.w70n63VJM"
+      }
+     ]
+    },
+    {
+     "zh": "布鲁塞尔机场CEO费斯特宣布离任",
+     "en": "Brussels Airport CEO Arnaud Feist to leave",
+     "body": "布鲁塞尔机场CEO Arnaud Feist表示自己年满60岁，新投资计划和新愿景已就绪，所以决定离任。他否认与最大股东弗拉芒政府有矛盾。",
+     "body_en": "Brussels Airport CEO Arnaud Feist says he is stepping down because he has turned 60 and a new investment programme and vision are in place. He denies any friction with the Flemish government, the largest shareholder.",
+     "ctx": "弗拉芒政府是机场的重要股东，近期公共部门高管评估也成为本地新闻焦点，如De Lijn负责人对负面评估提出申诉。",
+     "ctx_en": "The Flemish government is a major shareholder in the airport. Evaluations of public-sector bosses are also in the news, such as De Lijn's director-general contesting a negative review.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Brussels Airport",
+      "Flemish government",
+      "leadership"
+     ],
+     "topics": [
+      "比利时本地生活"
+     ],
+     "thread": "比利时地方治理",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "ArnaudFeist"
+      },
+      {
+       "type": "机构",
+       "name": "布鲁塞尔机场"
+      },
+      {
+       "type": "机构",
+       "name": "弗拉芒政府"
+      }
+     ],
+     "sources": [
+      {
+       "n": "VRT NWS",
+       "u": "https://vrtnws.be/p.93pexVObb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "de",
+   "name": "德国与欧洲",
+   "nameEn": "Germany & Europe",
+   "en": "GERMANY · DW",
+   "tz": "Europe/Berlin",
+   "tzLabel": "柏林",
+   "tzLabelEn": "Berlin",
+   "items": [
+    {
+     "zh": "欧盟与印度签署自贸协定",
+     "en": "EU and India sign free trade agreement",
+     "body": "欧盟与印度签署自贸协定，覆盖约20亿人口，约占全球GDP的四分之一。BBC称其为「协议之母」，背景是特朗普的关税战重塑全球贸易。",
+     "body_en": "The EU and India signed a free trade agreement covering about 2 billion people and roughly a quarter of global GDP. The BBC calls it the 'mother of all deals', set against Trump's tariff wars reshaping trade.",
+     "ctx": "欧盟近年加速与第三方签署贸易协定，以分散对美国和中国市场的依赖。印度也在同期与美国达成临时贸易协议。",
+     "ctx_en": "The EU has been speeding up trade deals with partners to reduce reliance on the US and Chinese markets. India also reached an interim trade deal with the US around the same time.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "EU-India",
+      "free trade",
+      "diversification"
+     ],
+     "topics": [
+      "贸易与关税",
+      "中欧关系"
+     ],
+     "thread": "欧盟贸易多元化",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "欧盟"
+      },
+      {
+       "type": "国家",
+       "name": "印度"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Deutsche Welle",
+       "u": "https://www.dw.com/en/european-union-and-india-sign-landmark-trade-deal/live-80235556?maca=en-rss-en-all-1573-rdf"
+      },
+      {
+       "n": "BBC News",
+       "u": "https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&at_campaign=rss"
+      }
+     ]
+    },
+    {
+     "zh": "西班牙经济学家德科斯将出任欧洲央行行长",
+     "en": "Spain's de Cos appointed next ECB president",
+     "body": "欧盟任命西班牙经济学家Pablo Hernandez de Cos接替即将离任的拉加德，2月就任欧洲央行行长。他被认为倾向相对宽松的货币政策和较低利率。",
+     "body_en": "The EU has appointed Spanish economist Pablo Hernandez de Cos to succeed the departing Christine Lagarde as ECB president in February. He is seen as favouring relatively loose monetary policy and lower rates.",
+     "ctx": "欧洲央行的利率路径影响欧元区经济与欧元汇率，也牵动对华贸易和投资环境。",
+     "ctx_en": "The ECB's rate path affects the eurozone economy and the euro, and so also the backdrop for trade and investment with China.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "ECB",
+      "de Cos",
+      "monetary policy"
+     ],
+     "topics": [
+      "宏观经济"
+     ],
+     "thread": "德国经济",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "PabloHernandezdeCos"
+      },
+      {
+       "type": "人物",
+       "name": "克里斯蒂娜·拉加德"
+      },
+      {
+       "type": "机构",
+       "name": "欧洲央行"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Deutsche Welle",
+       "u": "https://www.dw.com/en/eu-appoints-de-cos-new-head-of-european-central-bank/a-80246297?maca=en-rss-en-all-1573-rdf"
+      }
+     ]
+    },
+    {
+     "zh": "勒庞上诉被法国最高法院驳回",
+     "en": "France's top court rejects Le Pen's appeal",
+     "body": "法国最高法院驳回玛丽娜·勒庞对挪用欧洲议会资金案定罪的上诉。她是明年总统选举的极右翼领跑者，这对她是一次挫折。",
+     "body_en": "France's top court rejected Marine Le Pen's appeal against her conviction in the European Parliament fake-jobs embezzlement case. It is a setback for the far-right front-runner ahead of next year's presidential election.",
+     "ctx": "勒庞去年被判有罪，是否能参选一直是法国政治焦点，也影响欧洲右转的走向。",
+     "ctx_en": "Le Pen was convicted last year, and whether she can run has been a central question in French politics and in Europe's rightward shift.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Le Pen",
+      "France",
+      "election"
+     ],
+     "topics": [
+      "选举与政党",
+      "法治与监管"
+     ],
+     "thread": "欧洲右转与中国",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "玛丽娜·勒庞"
+      },
+      {
+       "type": "国家",
+       "name": "法国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Deutsche Welle",
+       "u": "https://www.dw.com/en/france-s-top-court-rejects-marine-le-pen-appeal-in-embezzlement-case/a-80246171?maca=en-rss-en-all-1573-rdf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "name": "世界",
+   "nameEn": "World",
+   "en": "WORLD · BBC",
+   "tz": "Europe/London",
+   "tzLabel": "伦敦",
+   "tzLabelEn": "London",
+   "items": [
+    {
+     "zh": "泽连斯基称特朗普「乌克兰不想和平」说法是胡说",
+     "en": "Zelensky calls Trump's claim that Ukraine doesn't want peace 'nonsense'",
+     "body": "泽连斯基说，特朗普在迈阿密G20上称乌克兰不想要和平协议的言论是「胡说」，并称这表明特朗普「站在俄罗斯一边」。",
+     "body_en": "Zelensky said Trump's remark at the Miami G20 that Ukraine does not want a peace deal was 'nonsense', and that it showed Trump was 'taking Russia's side'.",
+     "ctx": "美国推动乌克兰和谈已有一段时间，基辅与华盛顿在条件和责任归属上存在分歧。",
+     "ctx_en": "The US has been pushing Ukraine peace talks for some time, with Kyiv and Washington split over terms and blame.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Ukraine",
+      "Zelensky",
+      "Trump"
+     ],
+     "topics": [
+      "安全与冲突"
+     ],
+     "thread": "乌克兰和谈",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "泽连斯基"
+      },
+      {
+       "type": "人物",
+       "name": "特朗普"
+      },
+      {
+       "type": "国家",
+       "name": "乌克兰"
+      }
+     ],
+     "sources": [
+      {
+       "n": "BBC News",
+       "u": "https://www.bbc.co.uk/news/articles/ckj0552m0816o?at_medium=RSS&at_campaign=rss"
+      }
+     ]
+    },
+    {
+     "zh": "特朗普否决新的爱泼斯坦文件公开法案",
+     "en": "Trump vetoes Epstein files bill",
+     "body": "特朗普在午夜截止前几分钟否决了要求政府公开更多爱泼斯坦文件的法案，称其违宪并会伤害受害者和无辜证人。国会此前几乎一致通过该法案，这只是他第二任期的第三次否决。",
+     "body_en": "Trump vetoed, minutes before the midnight deadline, a bill requiring the government to release more Epstein documents, calling it unconstitutional and harmful to victims and innocent witnesses. Congress had passed it almost unanimously. It is only his third veto of the second term.",
+     "ctx": "爱泼斯坦案文件公开是两党都关注的议题，共和党内部也与白宫立场有出入。",
+     "ctx_en": "Release of the Epstein files is a bipartisan concern, and some Republicans have broken with the White House on it.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Epstein",
+      "veto",
+      "Congress"
+     ],
+     "topics": [
+      "法治与监管",
+      "选举与政党"
+     ],
+     "thread": "美国白宫人事",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "特朗普"
+      },
+      {
+       "type": "人物",
+       "name": "杰弗里·爱泼斯坦"
+      },
+      {
+       "type": "机构",
+       "name": "美国国会"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Al Jazeera",
+       "u": "https://www.aljazeera.com/news/2026/12/17/trump-vetos-epstein-bill?traffic_source=rss"
+      },
+      {
+       "n": "NPR",
+       "u": "https://www.npr.org/2026/12/17/nx-s1-6070704/donald-trump-veto-jeffrey-epstein"
+      }
+     ]
+    },
+    {
+     "zh": "韩国推出免费「全民AI」智能体服务",
+     "en": "South Korea offers free 'AI for All' agents",
+     "body": "韩国向全体国民提供免费AI智能体，可以打电话、订火车票等。半岛电视台将其视为ChatGPT的免费替代品。",
+     "body_en": "South Korea is offering its whole population free AI agents that can make calls, book train tickets and more. Al Jazeera frames it as a free alternative to ChatGPT.",
+     "ctx": "各国在AI主权与公共服务上采取不同路径，韩国属于国家主导提供的一类。",
+     "ctx_en": "Countries are taking different routes on AI sovereignty and public services, and South Korea's is a state-led approach.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "South Korea",
+      "AI agents",
+      "public services"
+     ],
+     "topics": [
+      "AI治理与监管",
+      "AI伦理与社会影响"
+     ],
+     "thread": "AI智能体安全",
+     "entities": [
+      {
+       "type": "国家",
+       "name": "韩国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Al Jazeera",
+       "u": "https://www.aljazeera.com/news/2026/12/17/what-is-ai-for-all-south-koreas-free-alternative-to-chatgpt?traffic_source=rss"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "us",
+   "name": "美国",
+   "nameEn": "United States",
+   "en": "UNITED STATES",
+   "tz": "America/New_York",
+   "tzLabel": "华盛顿",
+   "tzLabelEn": "Washington",
+   "items": [
+    {
+     "zh": "卢特尼克因英伟达芯片流入中国面临参议院质询",
+     "en": "Lutnick faces Senate questions over Nvidia chips reaching China",
+     "body": "参议员预计将追问商务部长卢特尼克，商务部何时得知英伟达先进芯片流入中国。另据NPR报道，与卢特尼克有关联的稀土公司USA Rare Earth获得商务部资金支持。",
+     "body_en": "Senators are expected to press Commerce Secretary Lutnick on when his department first learned that Nvidia's advanced chips were reaching China. NPR also reports that USA Rare Earth, a firm tied to Lutnick, rose with Commerce Department funding.",
+     "ctx": "美国对华芯片出口管制是中美科技博弈的核心，而G20期间特朗普表示愿意扩大对华芯片出口。",
+     "ctx_en": "US chip export controls are central to US-China tech rivalry, and at the G20 Trump signalled openness to more chip exports.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Lutnick",
+      "Nvidia",
+      "export controls"
+     ],
+     "topics": [
+      "科技竞争",
+      "法治与监管"
+     ],
+     "thread": "中美科技博弈",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "霍华德·卢特尼克"
+      },
+      {
+       "type": "机构",
+       "name": "英伟达"
+      },
+      {
+       "type": "机构",
+       "name": "美国商务部"
+      },
+      {
+       "type": "国家",
+       "name": "中国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "BBC News",
+       "u": "https://www.bbc.co.uk/news/articles/cm742kd8j9qyo?at_medium=RSS&at_campaign=rss"
+      },
+      {
+       "n": "NPR",
+       "u": "https://www.npr.org/2026/12/16/nx-s1-6050906/rare-earth-lutnick-commerce-mine"
+      }
+     ]
+    },
+    {
+     "zh": "微软和亚马逊加入特朗普的AI协议",
+     "en": "Microsoft and Amazon join Trump's AI pact",
+     "body": "微软和亚马逊加入白宫的AI协议。微软总裁布拉德·史密斯对BBC说，科技行业正「艰难应对」网络攻击。",
+     "body_en": "Microsoft and Amazon have joined the White House AI pact. Microsoft president Brad Smith told the BBC the tech industry is 'struggling with cyber-attacks'.",
+     "ctx": "美国联邦层面以自愿协议为主，国会民主党则在推动更强的强制性监管。",
+     "ctx_en": "The US federal approach leans on voluntary agreements, while congressional Democrats push for stronger mandatory rules.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "AI pact",
+      "Microsoft",
+      "cybersecurity"
+     ],
+     "topics": [
+      "AI治理与监管"
+     ],
+     "thread": "美国AI监管之争",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "微软"
+      },
+      {
+       "type": "机构",
+       "name": "亚马逊"
+      },
+      {
+       "type": "人物",
+       "name": "布拉德·史密斯"
+      },
+      {
+       "type": "人物",
+       "name": "特朗普"
+      }
+     ],
+     "sources": [
+      {
+       "n": "BBC News",
+       "u": "https://www.bbc.co.uk/news/articles/cq98xxl48wy6o?at_medium=RSS&at_campaign=rss"
+      }
+     ]
+    },
+    {
+     "zh": "谷歌与FTC达成10亿美元和解，允许学校关闭AI功能",
+     "en": "Google to let schools turn off AI features after $1B FTC settlement",
+     "body": "谷歌称，在与联邦贸易委员会达成10亿美元和解后，将允许学校关闭搜索中的AI功能。FTC指控谷歌以欺骗方式把AI整合进软件。",
+     "body_en": "Google says it will let schools switch off AI features in its search engine after a $1 billion settlement with the FTC, which accused it of deceptively building AI into its software.",
+     "ctx": "AI进入课堂引发隐私、学习效果和选择权的争论。",
+     "ctx_en": "AI in classrooms has raised debates over privacy, learning outcomes and choice.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Google",
+      "FTC",
+      "schools"
+     ],
+     "topics": [
+      "AI治理与监管",
+      "教育与学生"
+     ],
+     "thread": "人工智能与教育",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "谷歌"
+      },
+      {
+       "type": "机构",
+       "name": "美国联邦贸易委员会"
+      }
+     ],
+     "sources": [
+      {
+       "n": "NPR",
+       "u": "https://www.npr.org/2026/12/16/nx-s1-6081681/google-says-it-will-let-schools-turn-off-its-ai-features-following-a-1b-settlement"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cn",
+   "name": "中国",
+   "nameEn": "China",
+   "en": "CHINA · 外交 / 投资 / 政策",
+   "tz": "Asia/Shanghai",
+   "tzLabel": "北京",
+   "tzLabelEn": "Beijing",
+   "items": [
+    {
+     "zh": "习特迈阿密晚宴：芯片出口与台湾问题",
+     "en": "Xi-Trump Miami dinner: chip exports and Taiwan",
+     "body": "据中方声明，习近平与特朗普在G20后共进逾两个半小时的私人晚宴。特朗普表示美方愿扩大对华芯片出口，并重申对台政策不变。这是两人今年第四次会面，习近平已于周四下午回到北京。",
+     "body_en": "According to Beijing's statement, Xi and Trump had a private dinner of more than 2.5 hours after the G20. Trump said Washington is open to expanding chip exports to China and that its Taiwan policy is unchanged. It was their fourth meeting this year, and Xi returned to Beijing on Thursday afternoon.",
+     "ctx": "今年两国元首多次会晤，试图稳住关税、出口管制等摩擦。美方的说法与中方声明在细节上是否一致，仍需观察。",
+     "ctx_en": "The two leaders have met several times this year to steady friction over tariffs and export controls. Whether US accounts match Beijing's readout in detail remains to be seen.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Xi-Trump",
+      "G20",
+      "chips",
+      "Taiwan"
+     ],
+     "topics": [
+      "中国外交",
+      "科技竞争"
+     ],
+     "thread": "中美元首会晤",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "习近平"
+      },
+      {
+       "type": "人物",
+       "name": "特朗普"
+      },
+      {
+       "type": "国家",
+       "name": "中国"
+      },
+      {
+       "type": "国家",
+       "name": "美国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/diplomacy/article/3378238/ai-table-trump-and-xi-sit-down-private-dinner-g20-ends"
+      }
+     ]
+    },
+    {
+     "zh": "习近平提议设立新兴技术治理联合研究中心",
+     "en": "Xi proposes joint research centre on emerging technology governance",
+     "body": "习近平在G20上宣布，中国将设立新兴技术治理联合研究中心，欢迎G20成员加入。SCMP称，北京希望在全球AI治理中扮演领导角色，与美国既合作又竞争。",
+     "body_en": "At the G20, Xi announced China will set up a joint research centre on emerging technology governance and invited members to join. SCMP says Beijing wants a leading role in global AI governance, alongside or in rivalry with the US.",
+     "ctx": "中国近年推动全球AI治理倡议和多边平台，并强调发展中国家参与。",
+     "ctx_en": "China has in recent years promoted global AI governance initiatives and multilateral platforms, stressing the participation of developing countries.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "AI governance",
+      "G20",
+      "China"
+     ],
+     "topics": [
+      "AI治理与监管",
+      "中国外交"
+     ],
+     "thread": "中国AI治理外交",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "习近平"
+      },
+      {
+       "type": "机构",
+       "name": "G20"
+      },
+      {
+       "type": "国家",
+       "name": "中国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/diplomacy/article/3378231/xi-jinping-offers-work-other-g20-countries-improve-global-ai-safeguards"
+      }
+     ]
+    },
+    {
+     "zh": "高市早苗在G20向习近平示好，同时联合盟友应对中国压力",
+     "en": "Takaichi courts Xi at G20 while rallying allies against Chinese pressure",
+     "body": "日本首相高市早苗在迈阿密G20与习近平握手，并就甘肃地震救灾简短交谈，这是两个月内的第二次示好。同时她也在联合盟友应对中国的施压。另外，巴西总统卢拉说，可能在明年赴华出席金砖峰会时把行程变成带企业家的双边访问。",
+     "body_en": "Japanese PM Sanae Takaichi shook hands with Xi at the Miami G20 and briefly discussed Gansu earthquake relief, her second overture in two months. She is also rallying allies against Chinese pressure. Separately, Brazil's Lula said he may turn his trip to next year's BRICS summit in China into a bilateral visit with business leaders.",
+     "ctx": "中日关系因台湾等问题紧张，G20成为双方试探缓和的场合。中国也在借多边场合拉近与全球南方国家的关系。",
+     "ctx_en": "China-Japan ties have been strained over Taiwan and other issues, and the G20 became a venue to test a thaw. China is also using multilateral settings to draw closer to Global South states.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Japan",
+      "Takaichi",
+      "Brazil",
+      "BRICS"
+     ],
+     "topics": [
+      "中国外交"
+     ],
+     "thread": "中国外交多边竞争",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "高市早苗"
+      },
+      {
+       "type": "人物",
+       "name": "习近平"
+      },
+      {
+       "type": "人物",
+       "name": "卢拉"
+      },
+      {
+       "type": "国家",
+       "name": "日本"
+      }
+     ],
+     "sources": [
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/diplomacy/article/3378329/sanae-takaichi-courts-xi-jinping-g20-while-rallying-allies-against-chinas-squeeze"
+      },
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/article/3378229/brazils-lula-floats-china-visit-business-leaders-after-xi-talks-miami"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "name": "AI 治理与伦理",
+   "nameEn": "AI Governance",
+   "en": "AI GOVERNANCE",
+   "tz": "",
+   "tzLabel": "全球",
+   "tzLabelEn": "Global",
+   "items": [
+    {
+     "zh": "特朗普称与习近平讨论了AI安全护栏，分析人士称北京「尚未准备好」",
+     "en": "Trump says he and Xi discussed AI guardrails; analysts say Beijing 'not ready'",
+     "body": "特朗普表示，他与习近平谈到了芯片合作和AI安全护栏，中国日报也称AI安全是中美合作的重点领域。但SCMP引述分析人士说，北京尚未准备好就AI护栏展开实质谈判。另有报道指G20暴露了各国在AI监管上的分歧。",
+     "body_en": "Trump said he and Xi discussed chip cooperation and AI safety guardrails, and China Daily calls AI safety a key area for China-US cooperation. SCMP quotes analysts saying Beijing is not ready for substantive talks on AI guardrails. Other reports say the G20 exposed a global divide over AI regulation.",
+     "ctx": "中美都想在AI治理中争取话语权，但在芯片出口管制和监管模式上分歧明显。",
+     "ctx_en": "Both powers want a voice in AI governance, but they differ sharply on chip export controls and regulatory models.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "AI safety",
+      "US-China",
+      "G20"
+     ],
+     "topics": [
+      "AI治理与监管",
+      "中国外交"
+     ],
+     "thread": "中国AI治理外交",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "习近平"
+      },
+      {
+       "type": "人物",
+       "name": "特朗普"
+      },
+      {
+       "type": "机构",
+       "name": "G20"
+      }
+     ],
+     "sources": [
+      {
+       "n": "CBS News",
+       "u": "https://news.google.com/rss/articles/CBMingFBVV95cUxQT0IxeW5oR3cwVUpjZHlFblJLZnBidlpvdUIyOGdLbHQyWlFlUG9SV1hHcjhNUmJ4WFpwYkdoSktYRUNENzhXTkZzWlR0QTYzNi1vbnczVGlFQnV5QmN0QUY4WHphdXIxR01fdm56ek5zclI2VkFKeXRSS09USUh4SG4ydUh3cmNudS1Ed2g1dnZDdDFEc2V4dzctNXcxUQ?oc=5"
+      },
+      {
+       "n": "SCMP",
+       "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNOGRaMXRYN1lpMUFEZUo0NkRlR1BZa1UyeDZiRjdBMFlySWFHRFNOVTlQX3BHSG5RbjNHeVhXeVJKR1RJelRWU1hLZUZPWm9Lb04zMy01RFg5Y29CVDR4MWNUT1FlX05zdXVqU2FabWI2emx0dzhXU1J6LUNId2tIaWV0MlhiSm1ZaVpHSTVxRkY2NTBlQ0I2MlhVOGwzNzlPTFRHVE5HN2jSAagBQVVfeXFMT0w1X2NoMnVCc3hycWJhSFZ3ZS14SXVFLVc0SmJtbDJ5cFp1Mm1ZNnREY054aWpNQmxTUTlUdXdzVUJuaGFoZHZrZVRsWDMzS2lHWnRrRWpoZlhONkpWLTZzSVJSdDhlN3lBTmhZaDhpSXVmdTVwaG5PTS1KaUFOV2M2ZkdWc0lRdFBLYVIwb3QzR3VmZ285QVoxdGQ0NXI4X3NJQ0RkSjJG?oc=5"
+      }
+     ]
+    },
+    {
+     "zh": "美国众议院民主党提出AI监管蓝图，主张强制安全测试",
+     "en": "House Democrats back mandatory AI safety tests in new blueprint",
+     "body": "即将出任众议院议长的杰弗里斯推出《人工智能权利法案》，勾勒民主党在新一届国会的AI监管思路，包括模型部署前审查和对AI系统征税，并支持强制安全测试。另有报道称美国4个州起诉OpenAI、阿里巴巴等公司，要求停止发布高风险模型。",
+     "body_en": "Incoming House Speaker Hakeem Jeffries unveiled an AI Bill of Rights outlining Democrats' AI agenda for the new Congress. It includes pre-deployment model reviews, a tax on AI systems and mandatory safety tests. Separate reports say four US states have sued OpenAI, Alibaba and others to stop releasing high-risk models.",
+     "ctx": "联邦层面与各州在AI监管上长期拉扯，白宫偏向放松管制，民主党则主张更强的约束。",
+     "ctx_en": "Federal and state governments have long pulled in different directions on AI rules, with the White House favouring light regulation and Democrats pushing tighter limits.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Jeffries",
+      "AI regulation",
+      "safety tests"
+     ],
+     "topics": [
+      "AI治理与监管",
+      "选举与政党"
+     ],
+     "thread": "美国AI监管之争",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "哈基姆·杰弗里斯"
+      },
+      {
+       "type": "机构",
+       "name": "美国众议院"
+      },
+      {
+       "type": "机构",
+       "name": "OpenAI"
+      },
+      {
+       "type": "机构",
+       "name": "阿里巴巴"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Reuters",
+       "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOX3JEa0ZUb01kcm9hNjNLRVV0QnFkR0ZEMFotQjQ0U2tVcUowek5rU3BwaU9aWGZTNHBrUTdVdFFDX3ppY2lRSGNQd0thQjhFd3E5OEczaUN1SjNQbU05dXgtUW56WlI5ZXQ2RUJsSEE0aVdCRUVvOU9CeVZfNy15RXByTlRMV1ZiSVlBdGV5dTA1UmlEaDdyaEItMW4zQWtsZXB1RmQxOHQ?oc=5"
+      },
+      {
+       "n": "联合早报",
+       "u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNVVQ4QkkyenJDUlEzZ01TdU85T0JTWDVTWURxYjFjMV81UzRwclVjWmotaTBiZXhfcmxtdlpuZHhKTVpyNnJpeThQbm13dF9LTnQ5U3BTZTBBTEhuOVJUTS1kNG9kTlVrNFFrVTB0cUpkSG1KaU9NWU52U1FqSF93Qk4zcUdaYjFxWEdXSmlITk55Q1ZqVHBVTlhhY2dpdlY1aEpCNW05eGEtZ1FpOGFyWTNaZw?oc=5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "podcast": {
+  "zh": [
+   {
+    "s": "A",
+    "t": "这里是Dawn晨讯，今天是二零二六年十二月十七日，星期四。今天的头条新闻，习近平与特朗普在迈阿密二十国集团峰会结束后，共进了一场私人晚宴。据中方声明，晚宴持续了两个半小时以上，也是两位领导人今年的第四次会面。北京方面称，美方愿意扩大对华芯片出口，并重申对台湾的政策不变。习近平已于周四下午回到北京。"
+   },
+   {
+    "s": "B",
+    "t": "两国元首今年多次会晤，都在努力稳住关税和出口管制等方面的摩擦。美方的说法与中方声明在细节上是否一致，仍有待观察。"
+   },
+   {
+    "s": "A",
+    "t": "第二条新闻，印度与欧盟签署自由贸易协定，覆盖约20亿人口。这份协定约占全球国内生产总值的四分之一，英国广播公司称它是协议之母。它的背景是特朗普的关税战正在重塑全球贸易格局。"
+   },
+   {
+    "s": "B",
+    "t": "欧盟近年加快与各方签署贸易协定，以减少对美国和中国市场的依赖。印度同期也与美国达成了临时贸易协议。"
+   },
+   {
+    "s": "A",
+    "t": "第三条新闻，美国众议院民主党推出了人工智能监管蓝图。即将出任众议院议长的杰弗里斯推出了人工智能权利法案，勾勒民主党在新一届国会的议程。蓝图包括模型部署前的审查、对人工智能系统征税，并支持强制安全测试。与此同时，二十国集团峰会暴露出各国在人工智能监管上的明显分歧。"
+   },
+   {
+    "s": "B",
+    "t": "联邦与各州在人工智能规则上长期拉扯，白宫偏向放松管制，民主党则主张更严格的约束。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是比利时。比利时非营利组织Stay Close在鲁汶运作一年后，正把业务扩展到安特卫普和根特。它向有空房的居民征集寄宿家庭，为住院病人的家属照护者提供落脚之处。该项目起步于鲁汶，针对的是异地就医家属住宿难、费用高的问题。接下来是德国与欧洲。"
+   },
+   {
+    "s": "A",
+    "t": "欧盟任命西班牙经济学家帕布洛·埃尔南德斯·德科斯，接替即将离任的克里斯蒂娜·拉加德，出任欧洲央行行长。他将于二月就任，据报道倾向相对宽松的货币政策和较低利率。"
+   },
+   {
+    "s": "B",
+    "t": "欧洲央行的利率走向会影响欧元区经济和欧元汇率，也牵动对华贸易和投资环境。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是世界。韩国向全体国民提供免费的人工智能智能体服务，可以代为打电话、订火车票等。半岛电视台把这项服务视为ChatGPT的免费替代品。"
+   },
+   {
+    "s": "B",
+    "t": "各国在人工智能主权和公共服务上选择了不同路径，韩国属于国家主导提供的一类。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是美国。谷歌表示，在与联邦贸易委员会达成10亿美元和解后，将允许学校关闭搜索中的人工智能功能。联邦贸易委员会此前指控谷歌，以欺骗方式把人工智能整合进软件中。"
+   },
+   {
+    "s": "B",
+    "t": "人工智能进入课堂，已引发关于隐私、学习效果和选择权的争论。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是中国。日本首相高市早苗在迈阿密二十国集团峰会上与习近平握手，并就甘肃地震救灾简短交谈。这是她两个月内第二次向北京示好，同时她也在联合盟友应对中国的施压。另外，巴西总统卢拉表示，明年赴中国出席金砖峰会时，可能把行程变成带企业家的双边访问。"
+   },
+   {
+    "s": "B",
+    "t": "中日关系因台湾等问题紧张，二十国集团峰会成为双方试探缓和的场合。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是人工智能治理。另有报道称，美国四个州起诉了OpenAI、阿里巴巴等公司，要求它们停止发布高风险模型。特朗普表示，他与习近平谈到了芯片合作和人工智能安全护栏。南华早报引述分析人士称，北京尚未准备好就护栏展开实质谈判。以上就是Dawn晨讯，我们下一期再见。"
+   }
+  ],
+  "en": [
+   {
+    "s": "A",
+    "t": "This is Dawn Daily Wire for Thursday, December 17, 2026. Our top story: Xi Jinping and Donald Trump held a private dinner after the G20 summit in Miami. According to Beijing's statement, the dinner lasted more than two and a half hours. It was the two leaders' fourth meeting this year, and Xi returned to Beijing on Thursday afternoon."
+   },
+   {
+    "s": "A",
+    "t": "Beijing says Washington is open to more chip exports to China, and that its Taiwan policy is unchanged."
+   },
+   {
+    "s": "B",
+    "t": "The two leaders have met several times this year to steady friction over tariffs and export controls. Whether the US account matches Beijing's readout in detail remains to be seen."
+   },
+   {
+    "s": "A",
+    "t": "India and the European Union signed a free trade agreement covering about 2 billion people. The deal covers roughly a quarter of global GDP, and the BBC has billed it as the mother of all deals. The signing comes as Trump's tariff wars are reshaping global trade."
+   },
+   {
+    "s": "B",
+    "t": "The EU has been speeding up trade deals to reduce its reliance on the US and Chinese markets. India also reached an interim trade deal with the US around the same time."
+   },
+   {
+    "s": "A",
+    "t": "House Democrats unveiled an AI regulation blueprint, while the G20 showed deep splits over how to regulate AI. Incoming House Speaker Hakeem Jeffries unveiled an AI Bill of Rights, laying out the Democrats' agenda for the new Congress. The plan includes pre-deployment reviews of AI models, a tax on AI systems, and mandatory safety tests."
+   },
+   {
+    "s": "B",
+    "t": "Federal and state governments have long pulled in different directions on AI rules. The White House favours light regulation, while Democrats push for tighter limits."
+   },
+   {
+    "s": "A",
+    "t": "Now to Belgium. After a first year in Leuven, the non-profit Stay Close is expanding to Antwerp and Ghent. It asks residents with a spare room to host family caregivers whose loved ones are in hospital. The project began in Leuven to address the cost and difficulty of finding lodging for relatives of hospital patients. Now to Europe."
+   },
+   {
+    "s": "A",
+    "t": "The EU has appointed Spanish economist Pablo Hernandez de Cos to succeed the departing Christine Lagarde. He takes over as European Central Bank president in February, and is seen as favouring relatively loose monetary policy and lower rates."
+   },
+   {
+    "s": "B",
+    "t": "The ECB's rate path affects the eurozone economy and the euro, and also the backdrop for trade and investment with China."
+   },
+   {
+    "s": "A",
+    "t": "Now to the rest of the world. South Korea is offering its whole population free AI agents that can make calls, book train tickets and more. Al Jazeera frames the service as a free alternative to ChatGPT."
+   },
+   {
+    "s": "B",
+    "t": "Countries are taking different routes on AI sovereignty and public services, and South Korea's is a state-led approach."
+   },
+   {
+    "s": "A",
+    "t": "Now to the United States. Google says it will let schools switch off AI features in its search engine. The change follows a one billion dollar settlement with the Federal Trade Commission, which had accused Google of deceptively building AI into its software."
+   },
+   {
+    "s": "B",
+    "t": "AI in classrooms has raised debates over privacy, learning outcomes and choice."
+   },
+   {
+    "s": "A",
+    "t": "Now to China. Japanese Prime Minister Sanae Takaichi shook hands with Xi at the Miami G20 and briefly discussed relief efforts for the Gansu earthquake. It was her second overture to Beijing in two months, even as she rallies allies against Chinese pressure. Brazil's President Lula said he may turn his trip to next year's BRICS summit in China into a bilateral visit with business leaders."
+   },
+   {
+    "s": "B",
+    "t": "China and Japan have been strained over Taiwan and other issues, and the G20 became a venue to test a thaw."
+   },
+   {
+    "s": "A",
+    "t": "Now to AI governance. Four US states have reportedly sued OpenAI, Alibaba and others, seeking to stop them releasing high-risk models. Trump said he and Xi discussed chip cooperation and AI safety guardrails. The South China Morning Post quotes analysts saying Beijing is not ready for substantive talks on those guardrails. That's Dawn Daily Wire. We'll see you next time."
+   }
+  ]
+ },
+ "culture": [
+  {
+   "key": "2026-12-24:Christmas Eve",
+   "date": "2026-12-24",
+   "en": "Christmas Eve",
+   "zh": "平安夜",
+   "countries": [
+    "BE",
+    "DE",
+    "FR",
+    "GB",
+    "US"
+   ],
+   "public": false,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国",
+    "英国",
+    "美国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France",
+    "UK",
+    "US"
+   ]
+  },
+  {
+   "key": "2026-12-25:Christmas Day",
+   "date": "2026-12-25",
+   "en": "Christmas Day",
+   "zh": "圣诞节",
+   "countries": [
+    "BE",
+    "DE",
+    "FR",
+    "GB",
+    "US"
+   ],
+   "public": true,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国",
+    "英国",
+    "美国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France",
+    "UK",
+    "US"
+   ]
+  },
+  {
+   "key": "2026-12-26:Boxing Day",
+   "date": "2026-12-26",
+   "en": "Boxing Day",
+   "zh": "节礼日",
+   "countries": [
+    "GB"
+   ],
+   "public": true,
+   "countries_zh": [
+    "英国"
+   ],
+   "countries_en": [
+    "UK"
+   ]
+  },
+  {
+   "key": "2026-12-26:Second Day of Christmas",
+   "date": "2026-12-26",
+   "en": "Second Day of Christmas",
+   "zh": "圣诞节第二天",
+   "countries": [
+    "DE"
+   ],
+   "public": true,
+   "countries_zh": [
+    "德国"
+   ],
+   "countries_en": [
+    "Germany"
+   ]
+  },
+  {
+   "key": "2026-12-28:Boxing Day (day off)",
+   "date": "2026-12-28",
+   "en": "Boxing Day",
+   "zh": "节礼日",
+   "countries": [
+    "GB"
+   ],
+   "public": true,
+   "countries_zh": [
+    "英国"
+   ],
+   "countries_en": [
+    "UK"
+   ]
+  },
+  {
+   "key": "2026-12-31:New Year's Eve",
+   "date": "2026-12-31",
+   "en": "New Year's Eve",
+   "zh": "跨年夜",
+   "countries": [
+    "BE",
+    "DE",
+    "FR",
+    "GB",
+    "US",
+    "CN"
+   ],
+   "public": false,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国",
+    "英国",
+    "美国",
+    "中国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France",
+    "UK",
+    "US",
+    "China"
+   ]
+  },
+  {
+   "key": "2027-01-01:New Year's Day",
+   "date": "2027-01-01",
+   "en": "New Year's Day",
+   "zh": "元旦",
+   "countries": [
+    "BE",
+    "DE",
+    "FR",
+    "GB",
+    "CN",
+    "US"
+   ],
+   "public": true,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国",
+    "英国",
+    "中国",
+    "美国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France",
+    "UK",
+    "China",
+    "US"
+   ]
+  },
+  {
+   "key": "2027-01-06:Epiphany (Three Kings' Day)",
+   "date": "2027-01-06",
+   "en": "Epiphany (Three Kings' Day)",
+   "zh": "主显节(三王节)",
+   "countries": [
+    "BE",
+    "DE",
+    "FR"
+   ],
+   "public": false,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France"
+   ]
+  }
+ ],
+ "greeting": "brief-2026-12-17-greeting-zh.mp3",
+ "greeting_en": "brief-2026-12-17-greeting-en.mp3",
+ "footer": "本期由 AI 根据各家新闻源整理,摘要为转述,细节以原文为准。",
+ "footer_en": "Compiled with AI from public news feeds. Summaries are paraphrased; check the original articles for detail.",
+ "audio": {
+  "zh": "brief-2026-12-17-zh.mp3",
+  "en": "brief-2026-12-17-en.mp3"
+ }
+}</script>
+<!-- BRIEF-DATA:END -->
+
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('brief-data').textContent);
+  var $ = function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function rich(s){return esc(s).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>')}
+  var UI = {
+    zh:{top:'今天最该知道的三件事',ag:'接下来要盯的日程',today:' 今天',ctx:'前情提要 · BACKGROUND',src:'来源',deskPlay:'▶ 只听这一版',
+        play:'▶ 朗读全部',pause:'❚❚ 暂停',resume:'▶ 继续',stop:'停止',rate:'语速',idle:'点击朗读,用电脑自带的语音播报全部内容',
+        reading:'正在朗读',stopped:'已停止。点击朗读重新开始',edition:'每日 07:00 布鲁塞尔时间更新',at:'出刊时 ',
+        foot:'本期由 AI 根据各家新闻源整理,摘要为转述,细节以原文为准。朗读使用你设备自带的语音;用 Edge 打开时中英文语音最自然。'},
+    en:{top:'Three things to know today',ag:'Coming up',today:' today',ctx:'BACKGROUND · 前情提要',src:'Sources',deskPlay:'▶ Play this desk',
+        play:'▶ Read all',pause:'❚❚ Pause',resume:'▶ Resume',stop:'Stop',rate:'Speed',idle:'Press play to hear the whole brief with your device voices',
+        reading:'Now reading',stopped:'Stopped. Press play to start again',edition:'Updated daily at 07:00 Brussels time',at:'At press time ',
+        foot:'Compiled with AI from public news feeds. Summaries are paraphrased; check the original articles for detail. Read-aloud uses your device voices; Edge has the most natural ones.'}
+  };
+  var mode='both';
+  try{var m=localStorage.getItem('brief-lang'); if(m==='zh'||m==='en'||m==='both') mode=m;}catch(e){}
+  var ed = new Date(D.editionTime);
+  function hm(tz){try{return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tz}).format(ed)}catch(e){return '--:--'}}
+
+  function cultureHtml(L, showZh, showEn){
+    var C=D.culture||[]; if(!C.length) return '';
+    var en=mode==='en', t0=new Date(D.edition+'T12:00:00');
+    var wdz=['周日','周一','周二','周三','周四','周五','周六'], wde=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    function md(iso){return iso.slice(5)}
+    var h='<section class="desk" id="culture"><div class="desk-head"><h2>'+(en?'Holidays':'节日与假期')+'<small>HOLIDAYS · '+(en?'NEXT 3 WEEKS':'未来三周')+'</small></h2>'+
+      ''+'</div><div class="cult-list">';
+    C.forEach(function(x,i){
+      var d=new Date(x.date+'T12:00:00'), days=Math.round((d-t0)/864e5);
+      var rel = days===0?(en?'today':'今天'):days===1?(en?'tomorrow':'明天'):(en?'in '+days+' days':days+' 天后');
+      var when='<div class="when">'+md(x.date)+(x.end?'~'+md(x.end):'')+'<small>'+(en?wde[d.getDay()]:wdz[d.getDay()])+' · <span class="'+(days<=2?'soon':'')+'">'+rel+'</span></small></div>';
+      var nmMain = en? x.en : x.zh, nmAlt = en? x.zh : x.en;
+      var ccs=(en?x.countries_en:x.countries_zh)||x.countries||[];
+      var body='';
+      if(showZh&&x.intro) body+='<p>'+esc(x.intro)+'</p>';
+      if(showEn&&x.intro_en) body+='<p lang="en" class="en-p'+(showZh?' sub':'')+'">'+esc(x.intro_en)+'</p>';
+      var tip='';
+      if(showZh&&x.tips) tip+='<div>'+esc(x.tips)+'</div>';
+      if(showEn&&x.tips_en) tip+='<div lang="en" class="en-p'+(showZh?' sub':'')+'">'+esc(x.tips_en)+'</div>';
+      h+='<article class="hol" id="h-'+i+'">'+when+'<div class="what"><div class="name">'+esc(nmMain)+(nmAlt&&nmAlt!==nmMain?'<span class="alt">'+esc(nmAlt)+'</span>':'')+'</div>'+
+        '<div class="meta">'+(x.public?'<span class="off">'+(en?'Public holiday':'法定假日')+'</span>':'')+ccs.map(function(c){return '<span class="cc">'+esc(c)+'</span>'}).join('')+'</div>'+
+        body+(tip?'<div class="tip"><b>'+(en?'Tip':'实用提示')+'</b> '+tip+'</div>':'')+'</div></article>';
+    });
+    return h+'</div></section>';
+  }
+
+  function render(){
+    var L = UI[mode==='en'?'en':'zh'], showZh = mode!=='en', showEn = mode!=='zh';
+    document.documentElement.lang = mode==='en'?'en':'zh-CN';
+    document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.lang===mode)});
+    var dt=new Date(D.edition+'T12:00:00');
+    var wk = mode==='en' ? dt.toLocaleDateString('en-GB',{weekday:'long'}) : '星期'+['日','一','二','三','四','五','六'][dt.getDay()];
+    $('dateline').textContent = D.edition.replace(/-/g,' · ')+'  '+wk+'  ·  '+L.edition;
+    var zones=[['布鲁塞尔','Brussels','Europe/Brussels'],['伦敦','London','Europe/London'],['华盛顿','Washington','America/New_York'],['北京','Beijing','Asia/Shanghai']];
+    $('clocks').innerHTML = L.at + zones.map(function(z){return (mode==='en'?z[1]:z[0])+' <b>'+hm(z[2])+'</b>'}).join('  ');
+    $('top-h').textContent=L.top; $('ag-h').textContent=L.ag;
+    $('top').innerHTML = D.top.map(function(t,i){
+      var en=(D.top_en||[])[i]||'';
+      return '<li><div>'+(showZh?'<span>'+esc(t)+'</span>':'')+(showEn&&en?'<span class="en-line'+(showZh?' sub':'')+'" lang="en">'+esc(en)+'</span>':'')+'</div></li>'}).join('');
+    var todayMD=D.edition.slice(5);
+    $('agenda').innerHTML = D.agenda.map(function(a){
+      var txt = mode==='en'?(a.en||a.t):(mode==='zh'?a.t:a.t+(a.en?'<span class="en-line sub" lang="en">'+esc(a.en)+'</span>':''));
+      if(mode!=='both') txt=esc(txt); else txt=esc(a.t)+(a.en?'<span class="en-line sub" lang="en">'+esc(a.en)+'</span>':'');
+      return '<tr'+(a.d===todayMD?' class="today"':'')+'><td class="d" data-today="'+L.today+'">'+esc(a.d)+'</td><td>'+txt+'</td></tr>'}).join('');
+    var listen = mode==='en' ? 'Listen to ' : '收听';
+    $('toc').innerHTML = '<span class="chip"><a href="#highlights">'+(mode==='en'?'Top stories':'要点')+'</a></span>' +
+      D.desks.map(function(d,di){
+        if(!d.items.length) return '';
+        var nm = esc(mode==='en'?(d.nameEn||d.name):d.name);
+        return '<span class="chip" data-chip="'+di+'"><a href="#'+d.id+'">'+nm+'<small>'+d.items.length+'</small></a>'+
+          '</span>'}).join('');
+    var C=D.culture||[];
+    if(C.length){var cn=mode==='en'?'Holidays':'节日';
+      $('toc').innerHTML += '<span class="chip" data-chip="culture"><a href="#culture">'+cn+'<small>'+C.length+'</small></a>'+
+        '</span>';}
+    var html='';
+    D.desks.forEach(function(d,di){
+      var nm = mode==='en'?(d.nameEn||d.name):d.name, tzl = mode==='en'?(d.tzLabelEn||d.tzLabel):d.tzLabel;
+      html += '<section class="desk" id="'+d.id+'"><div class="desk-head"><h2>'+esc(nm)+'<small>'+esc(d.en)+'</small></h2>'+
+        '<div class="meta"><span>'+esc(tzl)+(d.tz?' '+hm(d.tz):'')+'</span></div></div>';
+      d.items.forEach(function(it,ii){
+        var h = mode==='en' ? '<h3 lang="en">'+esc(it.en)+'</h3><div class="en">'+esc(it.zh)+'</div>' : '<h3>'+esc(it.zh)+'</h3><div class="en" lang="en">'+esc(it.en)+'</div>';
+        var body='', ctx='', why='';
+        if(showZh){ body+='<p>'+esc(it.body)+'</p>'; ctx+='<div>'+esc(it.ctx)+'</div>'; if(it.why) why+='<div>'+rich(it.why)+'</div>'; }
+        if(showEn&&it.body_en){ body+='<p lang="en" class="en-p'+(showZh?' sub':'')+'">'+esc(it.body_en)+'</p>'; ctx+='<div lang="en" class="en-p'+(showZh?' sub':'')+'">'+esc(it.ctx_en)+'</div>'; if(it.why_en) why+='<div lang="en" class="en-p'+(showZh?' sub':'')+'">'+rich(it.why_en)+'</div>'; }
+        html += '<article class="item" id="i-'+di+'-'+ii+'">'+h+body+
+          '<div class="ctx"><span class="lab">'+L.ctx+'</span>'+ctx+'</div>'+
+          (why?'<div class="why">'+why+'</div>':'')+
+          '<div class="tags">'+it.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>'+
+          '<div class="src">'+L.src+' '+it.sources.map(function(s){return '<a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.n)+'</a>'}).join('')+'</div></article>';
+      });
+      html+='</section>';
+    });
+    html += cultureHtml(L, showZh, showEn);
+    $('desks').innerHTML=html;
+    $('foot').textContent = (mode==='en' ? (D.footer_en!=null?D.footer_en:L.foot) : (D.footer!=null?D.footer:L.foot));
+  }
+
+  /* ---------- podcast player ---------- */
+  var A = D.audio || {}, podLang = null;
+  function curPod(){ var l = podLang || (mode==='en' ? 'en' : 'zh'); return A[l] ? l : (A.zh ? 'zh' : (A.en ? 'en' : null)); }
+  function podFile(){ var l = curPod(); return l ? A[l] : null; }
+  document.querySelectorAll('#pod-lang button').forEach(function(b){b.addEventListener('click',function(){ podLang=b.dataset.pl; setPlayer(); })});
+  function setPlayer(){
+    var f=podFile(), el=$('pod');
+    $('pod-lang').hidden = !(A.zh && A.en);
+    document.querySelectorAll('#pod-lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.pl===curPod()); });
+    if(!f){ $('player').hidden=true; document.body.style.paddingBottom='24px'; return; }
+    $('player').hidden=false;
+    $('pl-label').textContent = mode==='en' ? "Today's show" : '今日播客';
+    if(el.getAttribute('src')!==f) el.setAttribute('src', f);
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){
+    if(mode===b.dataset.lang) return; mode=b.dataset.lang; podLang=null;
+    try{localStorage.setItem('brief-lang',mode)}catch(e){} render(); setPlayer();
+  })});
+  render(); setPlayer();
+})();
+</script>
+
+</body>
+</html>
