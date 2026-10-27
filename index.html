@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><script>(function(){var I='2026-12-11';function c(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){if(v&&v.date&&v.date>I&&location.search.indexOf('v='+v.date)<0)location.replace(location.pathname+'?v='+v.date)}).catch(function(){})}catch(e){}}c();addEventListener('pageshow',function(e){if(e.persisted)c()});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')c()});})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dawn 晨讯</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<style>
+/* Layout: a morning wire. Masthead with world clocks, a "today's three" strip, a week agenda, then one column of regional desks; a fixed audio bar reads the whole brief aloud. */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#121a24; --muted:#586474; --rule:#d3dae2;
+  --accent:#2448b8; --accent-soft:#e3e9fb; --onair:#b97a06; --onair-soft:#fbf0d9;
+  --ctx:#f4f6f9;
+  --f-display:"Noto Serif SC","Songti SC","SimSun",serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#17202a; --ink:#e6ebf1; --muted:#93a1b1; --rule:#273341;
+  --accent:#88a3ff; --accent-soft:#1e2a4a; --onair:#f0b43c; --onair-soft:#3a2d12; --ctx:#121a22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#17202a; --ink:#e6ebf1; --muted:#93a1b1; --rule:#273341;
+  --accent:#88a3ff; --accent-soft:#1e2a4a; --onair:#f0b43c; --onair-soft:#3a2d12; --ctx:#121a22; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 24px}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* masthead */
+.mast{display:grid;gap:14px;border-bottom:3px solid var(--ink);padding-bottom:16px}
+.mast h1{font-family:var(--f-display);font-weight:900;font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0;letter-spacing:.02em}
+.mast h1 span{font-family:var(--f-mono);font-weight:600;font-size:.42em;letter-spacing:.12em;color:var(--accent);vertical-align:.55em;margin-left:.4em}
+.dateline{font-family:var(--f-mono);font-size:13px;color:var(--muted);letter-spacing:.04em}
+.clocks{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.clocks b{color:var(--ink);font-weight:600}
+
+/* top three */
+.top{margin-top:18px;display:grid;gap:10px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:t}
+.top li{counter-increment:t;display:grid;grid-template-columns:2.2em 1fr;gap:4px;font-size:17px;line-height:1.6}
+.top li::before{content:counter(t);font-family:var(--f-display);font-weight:900;font-size:26px;line-height:1.1;color:var(--accent)}
+
+/* agenda */
+.agenda{margin-top:22px;background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px 16px}
+.agenda table{width:100%;border-collapse:collapse;font-size:14px}
+.agenda td{padding:5px 0;vertical-align:top;border-top:1px dashed var(--rule)}
+.agenda tr:first-child td{border-top:0}
+.agenda td.d{font-family:var(--f-mono);white-space:nowrap;padding-right:14px;color:var(--accent);font-variant-numeric:tabular-nums;width:1%}
+.agenda .today td.d::after{content:"";color:var(--onair);font-family:var(--f-body);font-weight:700}
+
+/* sections */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);border-bottom:1px solid var(--rule);
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:10px;margin-top:0}
+nav.toc::-webkit-scrollbar{display:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:16;background:var(--bg)}
+.chip{flex:0 0 auto;display:inline-flex;align-items:stretch;border:1px solid var(--rule);background:var(--surface);border-radius:999px;overflow:hidden}
+.chip a{font-size:14px;text-decoration:none;color:var(--ink);padding:5px 6px 5px 12px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.chip a small{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.chip a:only-child{padding-right:12px}
+.chip a{padding-right:12px}
+.player audio{flex:1 1 260px;min-width:0;width:100%;height:40px}
+.pl-label{font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
+.pod-lang{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex:0 0 auto}
+.pod-lang button{font:500 13px var(--f-body);background:transparent;color:var(--ink);border:0;padding:3px 10px;cursor:pointer}
+.pod-lang button+button{border-left:1px solid var(--ink)}
+.pod-lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chip button{border:0;border-left:1px solid var(--rule);background:transparent;color:var(--accent);font-size:12px;padding:0 10px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip button:hover,.chip.on button{background:var(--accent);color:var(--surface)}
+.chip.on{border-color:var(--accent)}
+section.desk,#highlights{scroll-margin-top:72px}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section.desk{margin-top:38px}
+.desk-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.desk-head h2{font-family:var(--f-display);font-weight:900;font-size:26px;margin:0;letter-spacing:.03em}
+.desk-head h2 small{font-family:var(--f-mono);font-weight:400;font-size:12.5px;color:var(--muted);letter-spacing:.08em;margin-left:10px}
+.desk-head .meta{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn-mini{font:500 13px var(--f-body);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:2px 10px;cursor:pointer}
+.btn-mini:hover{border-color:var(--accent);color:var(--accent)}
+
+article.item{padding:18px 0 20px;border-bottom:1px solid var(--rule);display:grid;gap:8px;scroll-margin-top:72px;transition:background .2s}
+article.item.reading{background:var(--onair-soft);box-shadow:-10px 0 0 var(--onair-soft),10px 0 0 var(--onair-soft)}
+article.item h3{font-family:var(--f-display);font-weight:600;font-size:20px;line-height:1.45;margin:0;text-wrap:balance}
+article.item .en{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);line-height:1.5}
+article.item p{margin:0;max-width:65ch}
+.ctx{background:var(--ctx);border-left:3px solid var(--accent);padding:10px 14px;font-size:15px;color:var(--ink);max-width:65ch}
+.ctx .lab{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;color:var(--accent);margin-bottom:2px}
+.why{font-size:15px;color:var(--muted)}
+.why b{color:var(--ink);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-family:var(--f-mono);font-size:12px;background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:3px}
+.src{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.src a{text-decoration:none;border-bottom:1px solid currentColor}
+
+/* holidays */
+.cult-list{display:grid;gap:0}
+.hol{display:grid;grid-template-columns:6.4em 1fr;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--rule);scroll-margin-top:72px;transition:background .2s}
+.hol.reading{background:var(--onair-soft);box-shadow:-10px 0 0 var(--onair-soft),10px 0 0 var(--onair-soft)}
+.hol .when{font-family:var(--f-mono);font-size:13px;color:var(--accent);line-height:1.35;font-variant-numeric:tabular-nums}
+.hol .when small{display:block;color:var(--muted);font-size:11.5px}
+.hol .when .soon{color:var(--onair);font-weight:600}
+.hol .what{min-width:0;display:grid;gap:6px}
+.hol .name{font-family:var(--f-display);font-weight:600;font-size:17px;line-height:1.4;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.hol .name .alt{font-family:var(--f-mono);font-weight:400;font-size:12px;color:var(--muted)}
+.hol .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cc{font-family:var(--f-mono);font-size:11.5px;border:1px solid var(--rule);color:var(--muted);padding:0 6px;border-radius:3px}
+.off{font-size:12px;font-weight:600;color:var(--onair);background:var(--onair-soft);padding:0 8px;border-radius:3px}
+.hol p{margin:0;max-width:65ch;font-size:15px}
+.hol .tip{font-size:14px;color:var(--muted);max-width:65ch}
+.hol .tip b{color:var(--ink);font-weight:500}
+@media (max-width:480px){.hol{grid-template-columns:1fr}.hol .when small{display:inline;margin-left:6px}}
+footer{margin-top:40px;font-size:13px;color:var(--muted);max-width:65ch}
+
+/* player */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--rule);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.player-in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.play{font:700 15px var(--f-body);background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:8px 18px;cursor:pointer;min-width:7.5em}
+.play.on{background:var(--onair);color:#1a1205}
+.stop{font:500 14px var(--f-body);background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:7px 14px;cursor:pointer}
+.player select{font:14px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:5px 6px}
+.now{flex:1 1 200px;min-width:0;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now b{color:var(--onair)}
+.mast-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lang{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang button{font:500 13px var(--f-body);background:transparent;color:var(--ink);border:0;padding:3px 12px;cursor:pointer}
+.lang button+button{border-left:1px solid var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.en-line{display:block}
+.sub{color:var(--muted);font-size:.92em}
+.en-p{max-width:65ch;line-height:1.65}
+p.en-p{margin:0}
+.ctx .en-p.sub{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule)}
+.why .en-p.sub{margin-top:2px}
+.top li .sub{font-size:15px;margin-top:2px}
+.agenda .today td.d::after{content:attr(data-today)}
+.agenda td .sub{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:480px){.desk-head h2{font-size:22px} article.item h3{font-size:18px}}
+</style>
+
+<style>
+body{margin:0}
+.audio-files{margin-top:22px;display:grid;gap:8px}
+.audio-files .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.audio-files .row span{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;color:var(--muted);min-width:4em}
+.audio-files audio{flex:1 1 240px;max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="mast-top"><div class="dateline" id="dateline"></div><div class="lang" role="group" aria-label="Language 语言"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="both">双语</button><button type="button" data-lang="en">EN</button></div></div>
+    <h1>Dawn 晨讯<span>DAILY WIRE</span></h1>
+    <div class="clocks" id="clocks" aria-label="出刊时各地时间"></div>
+  </header>
+  <nav class="toc" id="toc" aria-label="版块导航 Sections"></nav>
+
+  <section class="top" id="highlights" aria-labelledby="top-h">
+    <div class="eyebrow" id="top-h"></div>
+    <ol id="top"></ol>
+  </section>
+
+  <section class="agenda" aria-labelledby="ag-h">
+    <div class="eyebrow" id="ag-h" style="margin-bottom:6px"></div>
+    <table><tbody id="agenda"></tbody></table>
+  </section>
+
+  
+  <main id="desks"></main>
+
+  <footer id="foot"></footer>
+</div>
+
+<div class="player" role="region" aria-label="播客 Podcast" id="player" hidden>
+  <div class="player-in">
+    <span class="pl-label" id="pl-label">今日播客</span>
+    <div class="pod-lang" id="pod-lang" role="group" aria-label="播客语言 Podcast language"><button type="button" data-pl="zh">中文</button><button type="button" data-pl="en">EN</button></div>
+    <audio id="pod" controls preload="none"></audio>
+  </div>
+</div>
+
+<!-- BRIEF-DATA:START -->
+<script id="brief-data" type="application/json">{
+ "edition": "2026-12-11",
+ "editionTime": "2026-12-11T07:00:00+01:00",
+ "top": [
+  "习近平将于12月13日至16日赴迈阿密出席G20，特朗普称将延长中美贸易休战",
+  "法国外长访华，王毅呼吁欧洲通过谈判解决贸易争端，巴黎警告对华逆差「不可持续」",
+  "英伟达芯片走私丑闻在美国国会持续发酵，英国在G20前公布AI安全标准草案"
+ ],
+ "top_en": [
+  "Xi will go to the Miami G20 on Dec 13-16, and Trump says the US will extend the China trade truce",
+  "France's foreign minister visits Beijing: Wang Yi urges talks on trade disputes, Paris warns the deficit is 'unsustainable'",
+  "The Nvidia chip smuggling scandal grows in Congress, and Britain publishes draft AI safety standards before the G20"
+ ],
+ "agenda": [
+  {
+   "d": "12-13~16",
+   "t": "G20峰会在美国迈阿密举行，习近平将出席并发表讲话",
+   "en": "G20 summit in Miami; Xi Jinping will attend and give a speech"
+  },
+  {
+   "d": "12-13~16",
+   "t": "特朗普与习近平计划在G20期间会晤，军事危机沟通协议预计难达成共识",
+   "en": "Trump and Xi expected to meet on the G20 sidelines; no consensus likely on military crisis communication"
+  },
+  {
+   "d": "01-10",
+   "t": "中美贸易休战原定到期日，特朗普称将延长",
+   "en": "Original expiry of the US-China trade truce; Trump says it will be extended"
+  }
+ ],
+ "desks": [
+  {
+   "id": "be",
+   "name": "比利时",
+   "nameEn": "Belgium",
+   "en": "BELGIUM",
+   "tz": "Europe/Brussels",
+   "tzLabel": "布鲁塞尔",
+   "tzLabelEn": "Brussels",
+   "items": [
+    {
+     "zh": "西班牙看守政府搅乱欧盟预算谈判",
+     "en": "Spain's caretaker government derails EU budget talks",
+     "body": "据欧洲媒体报道，西班牙国内政治僵局让欧盟预算峰会陷入停滞，布鲁塞尔方面感到意外。报道称，西班牙目前由看守政府执政，成为预算谈判的障碍。",
+     "body_en": "European outlets report that Spain's political deadlock has stalled the EU budget summit, catching Brussels off guard. Spain is run by a caretaker government, which is described as an obstacle in the budget talks.",
+     "ctx": "欧盟长期预算需要成员国一致同意，任何一国的国内政治变动都可能拖慢进度。预算规模也牵涉对乌克兰的援助安排。",
+     "ctx_en": "The EU's long-term budget needs unanimity among member states, so domestic politics in one country can slow everything down. The size of the budget also affects aid plans for Ukraine.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "EU budget",
+      "Spain",
+      "summit"
+     ],
+     "topics": [
+      "宏观经济",
+      "选举与政党"
+     ],
+     "thread": "欧盟预算与乌克兰援助",
+     "entities": [
+      {
+       "type": "国家",
+       "name": "西班牙"
+      },
+      {
+       "type": "机构",
+       "name": "欧盟"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Euronews",
+       "u": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPam8xaGtCbWM3VjhHekpCdjJQdTNhNDVFRlhkbkc4UTlwNEYwa1diMXRrcTU1ZllFdmtmWHNPZ1FyeEg2eFVkVlVHWU1tODRqREg5dHdjQnBxLXkyTjhQd1N1eXpOYmVmZ3dXRTdadUlhazBfRXhRdndZYzhOODZpb09URlB2dEczbGlacHJWdlFuU1dPUkdwdkJZSjJNRUE2ekxr?oc=5"
+      },
+      {
+       "n": "Brussels Signal",
+       "u": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNM0djS2xjZHlLZUduekx3S1RFNUszdWtCRjhPbVpGSTZoQ1d4bF9iVzFsWTJRWEFISHVFWTloSl9vZ3RxOFc3RXUwYnRtSzJmbWlSNlozWWw1c293UGhBS21JblVFX21PMUxhMzhfbWJRWjFNVkl0VUIyTzQxRFVVRWRqYnA3WEtON000bWRfNS0?oc=5"
+      }
+     ]
+    },
+    {
+     "zh": "布鲁塞尔和谈讨论乌克兰战后军队规模",
+     "en": "Brussels talks address the size of Ukraine's postwar army",
+     "body": "欧盟委员会表示，布鲁塞尔的和平谈判将讨论乌克兰战后军队的规模。这是安全保障安排中的关键议题之一。",
+     "body_en": "The European Commission says the peace talks in Brussels will cover the size of Ukraine's army after the war. It is one of the key questions in any security guarantee package.",
+     "ctx": "乌克兰和谈中，战后军力上限和安全保障一直是争议焦点。欧洲国家希望在其中拥有更大发言权。",
+     "ctx_en": "Limits on Ukraine's postwar forces and security guarantees have been central disputes in the peace talks. European states want a bigger say in them.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Ukraine",
+      "peace talks",
+      "security guarantees"
+     ],
+     "topics": [
+      "安全与冲突"
+     ],
+     "thread": "乌克兰和谈",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "欧盟委员会"
+      },
+      {
+       "type": "国家",
+       "name": "乌克兰"
+      }
+     ],
+     "sources": []
+    },
+    {
+     "zh": "鲁汶：维萨里博物馆开放，鲁汶至布鲁塞尔列车受阻",
+     "en": "Leuven: Vesalius Museum opens; Leuven-Brussels trains disrupted",
+     "body": "维萨里博物馆在鲁汶历史悠久的解剖剧场内开放。另外，周五早晨埃伦特（Herent）车站附近发生撞击事故，鲁汶与布鲁塞尔之间的列车运行受到影响，比利时铁路基础设施管理方Infrabel已通报。",
+     "body_en": "The Vesalius Museum has opened inside Leuven's historic anatomy theatre. Separately, a collision near Herent station hindered trains between Leuven and Brussels on Friday morning, according to rail infrastructure manager Infrabel.",
+     "ctx": "维萨里是16世纪出生于布鲁塞尔、曾在鲁汶求学的解剖学家，被视为现代解剖学奠基人之一。",
+     "ctx_en": "Andreas Vesalius, born in Brussels and a student at Leuven, was a 16th-century anatomist often seen as a founder of modern anatomy.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Leuven",
+      "Vesalius",
+      "Infrabel"
+     ],
+     "topics": [
+      "比利时本地生活"
+     ],
+     "thread": "鲁汶本地生活",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "鲁汶"
+      },
+      {
+       "type": "机构",
+       "name": "Infrabel"
+      }
+     ],
+     "sources": [
+      {
+       "n": "VRT NWS",
+       "u": "https://vrtnws.be/p.3BwWRY6Ne"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "de",
+   "name": "德国与欧洲",
+   "nameEn": "Germany & Europe",
+   "en": "GERMANY · DW",
+   "tz": "Europe/Berlin",
+   "tzLabel": "柏林",
+   "tzLabelEn": "Berlin",
+   "items": [
+    {
+     "zh": "德国首位AfD州总理参加州长会议，与默茨就乌克兰援助冲突",
+     "en": "First AfD state premier joins leaders' meeting and clashes with Merz over Ukraine aid",
+     "body": "德国首位来自选择党（AfD）的州总理首次出席联邦与各州领导人会议，引发抗议和分歧。他在会上挑战主流政党对AfD的「防火墙」，并在乌克兰援助问题上与总理默茨及外长发生争执。",
+     "body_en": "Germany's first AfD state premier attended a federal-state leaders' meeting for the first time, drawing protests and divisions. He challenged the mainstream parties' 'firewall' against the AfD and clashed with Chancellor Merz and the foreign minister over aid to Ukraine.",
+     "ctx": "主流政党长期拒绝与AfD合作，这一做法被称为「防火墙」。AfD在东部州势力增强，使这一原则面临压力。",
+     "ctx_en": "Mainstream parties have long refused to cooperate with the AfD, a stance known as the 'firewall'. The AfD's rise in eastern states is putting that principle under strain.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "AfD",
+      "firewall",
+      "Ukraine aid"
+     ],
+     "topics": [
+      "选举与政党",
+      "安全与冲突"
+     ],
+     "thread": "德国社会争议",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "默茨"
+      },
+      {
+       "type": "机构",
+       "name": "选择党"
+      },
+      {
+       "type": "国家",
+       "name": "德国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Reuters",
+       "u": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPU0NXRWY5N0thVmVhc211WG1BbWdFRzhXS254a2FMS1A4Q1ZYZjBMT2ZLbVZWcS1fcnVLMGwtQUJLT0Z0WWVuY193aTdIVVRJc3lXVUJ3R0NacHU2OTlfQmZmTnYxanZsa1YyOU5WakZROEhBVzQ2UXdaN1k3VUI3OUp1bllGalBUS3JPQ3FRS3lqNUk0M2oxQk5YVFhTX1pySi1YRG0wUWxtakZQd0hz?oc=5"
+      },
+      {
+       "n": "Hromadske",
+       "u": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPX0FHUm9jVHJ0SWx4eUlia0E3dmkwV25WbGpxNzhOLUZFUEJ4eXJsaGg5NE9FWXdPcjBIelhYLXFtdEVKY3ZCX253a1lwX3ZlYXBGUERzUUgyQml5U2dXc0VZSzllZWZIYjcxeEhydGU4WFBmRjA2amxxWVFSR2kzdEM0OGNHc0Z4ZlEyM0VKYjJORDdRYnZuOERfYVdxOE9yMHVjcm9KdWvSAa4BQVVfeXFMT2RFUDdLTEpoUGJxVlliTHo1eWd4dnM2bnJ5dFVabjlFN1hYXzRuSWpBSWRFbUdsZkM1X1N4S3BWVkp5ZzRhVkE5RWVWbzRnc0kzV2E2dTA0U2VILVhINVVsZi1RMVdzc2V1SE1tMTNHSzhLZ0REYjcxNlNkTjh3NkxNWUxtQjl3elFpX1VKYmIyWW16cU9feHZoTnFYN0N1a21kQllvTjl4eW5lcXhB?oc=5"
+      }
+     ]
+    },
+    {
+     "zh": "欧盟就加快军事跨境调动达成临时协议",
+     "en": "EU reaches provisional deal to speed up military movements across the bloc",
+     "body": "欧盟就简化跨境军事运输达成临时协议。背景是美国未来对欧洲和乌克兰的军事支持存在不确定性。",
+     "body_en": "The EU has reached a provisional agreement to simplify cross-border military transport. It comes amid uncertainty over future US military support for Europe and Ukraine.",
+     "ctx": "在欧洲国内，繁琐的许可和基础设施差异曾拖慢军队与装备的跨境调动。欧盟近年一直在推动「军事机动」。",
+     "ctx_en": "Paperwork and infrastructure differences have long slowed cross-border moves of troops and equipment in Europe. The EU has been pushing 'military mobility' for years.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "military mobility",
+      "EU defence",
+      "NATO"
+     ],
+     "topics": [
+      "安全与冲突"
+     ],
+     "thread": "俄乌战事",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "欧盟"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Deutsche Welle",
+       "u": "https://www.dw.com/en/eu-agrees-deal-to-speed-up-military-movements-across-the-bloc/a-80188258?maca=en-rss-en-all-1573-rdf"
+      }
+     ]
+    },
+    {
+     "zh": "冯德莱恩排除谋求第三个任期",
+     "en": "Von der Leyen rules out a third term as EU chief",
+     "body": "欧盟委员会主席冯德莱恩表示不会谋求第三个任期，称希望多陪家人。她没有说明2029年任期结束后的打算。",
+     "body_en": "European Commission President Ursula von der Leyen says she will not seek a third term, citing a wish to spend more time with family. She did not say what she will do after her term ends in 2029.",
+     "ctx": "冯德莱恩2019年首次上任，2024年获连任。她任内主导了对华「去风险」和产业政策等重要议程。",
+     "ctx_en": "Von der Leyen took office in 2019 and was reappointed in 2024. Her tenure has featured the China 'de-risking' agenda and industrial policy.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "von der Leyen",
+      "European Commission"
+     ],
+     "topics": [
+      "党政与人事",
+      "中欧关系"
+     ],
+     "thread": "中欧经贸博弈",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "冯德莱恩"
+      },
+      {
+       "type": "机构",
+       "name": "欧盟委员会"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Deutsche Welle",
+       "u": "https://www.dw.com/en/ursula-von-der-leyen-rules-out-third-term-as-eu-chief/a-80196001?maca=en-rss-en-eu-2092-rdf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "name": "世界",
+   "nameEn": "World",
+   "en": "WORLD · BBC",
+   "tz": "Europe/London",
+   "tzLabel": "伦敦",
+   "tzLabelEn": "London",
+   "items": [
+    {
+     "zh": "纽约华人厨师遇害引发中美舆论关注，特朗普致电习近平",
+     "en": "Killing of Chinese chef in New York draws attention in both countries; Trump calls Xi",
+     "body": "一名华人厨师梁杰才（Jacky Liang）在纽约地铁遭殴打致死。中国网民要求名人公开谴责，否则面临抵制。特朗普称已就此与习近平通话，并帮助十多名死者亲属加快赴美签证。纽约市长曼达尼据社区领袖说，已为回应迟缓道歉。",
+     "body_en": "Chef Liang Jiecai (Jacky Liang) died after a beating on a New York subway. Chinese social media users are urging celebrities to condemn the killing or risk a backlash. Trump says he spoke with Xi by phone and helped more than a dozen relatives get fast visa approval. Community leaders say New York Mayor Mamdani apologised for reacting late.",
+     "ctx": "事件发生在中美领导人即将在迈阿密会晤之前，使一起刑事案件带上了外交色彩。",
+     "ctx_en": "The case comes just before the Trump-Xi meeting in Miami, giving a criminal case a diplomatic dimension.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "New York",
+      "Mamdani",
+      "Chinese diaspora"
+     ],
+     "topics": [
+      "中国外交",
+      "其他"
+     ],
+     "thread": "纽约华人厨师遇害",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "特朗普"
+      },
+      {
+       "type": "人物",
+       "name": "习近平"
+      },
+      {
+       "type": "人物",
+       "name": "曼达尼"
+      }
+     ],
+     "sources": [
+      {
+       "n": "BBC News",
+       "u": "https://www.bbc.co.uk/news/articles/c8vg2e9znv1go?at_medium=RSS&at_campaign=rss"
+      },
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/diplomacy/article/3377665/trump-calls-xi-fast-tracks-visas-family-slain-chinese-chef-jacky-liang"
+      },
+      {
+       "n": "BBC News",
+       "u": "https://www.bbc.co.uk/news/articles/c3y0x45nk08ro?at_medium=RSS&at_campaign=rss"
+      }
+     ]
+    },
+    {
+     "zh": "亚洲股市暴跌，台韩基准指数跌5.3%",
+     "en": "Asian stocks plunge, with Taiwan and South Korea down 5.3%",
+     "body": "受AI泡沫与利率担忧影响，亚洲股市大幅下挫。台湾和韩国领跌，两地基准指数均下跌5.3%。",
+     "body_en": "Asian equities fell sharply on worries about AI valuations and interest rates. Taiwan and South Korea led the sell-off, with both benchmark indexes down 5.3 percent.",
+     "ctx": "台韩股市权重较高的是芯片和AI供应链企业，对美国科技股情绪与资本流向非常敏感。",
+     "ctx_en": "Taiwan and South Korea's indexes are heavy in chip and AI supply-chain firms, so they react strongly to US tech sentiment and capital flows.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "stocks",
+      "AI",
+      "interest rates"
+     ],
+     "topics": [
+      "宏观经济",
+      "科技竞争"
+     ],
+     "thread": "中美科技博弈",
+     "entities": [
+      {
+       "type": "国家",
+       "name": "台湾"
+      },
+      {
+       "type": "国家",
+       "name": "韩国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Al Jazeera",
+       "u": "https://www.aljazeera.com/economy/2026/12/11/asias-stock-markets-plunge-as-ai-interest-rate-fears-rattle-investors?traffic_source=rss"
+      }
+     ]
+    },
+    {
+     "zh": "西班牙迎接流亡分离主义领导人普伊格德蒙返回",
+     "en": "Spain braces for return of exiled separatist leader Puigdemont",
+     "body": "加泰罗尼亚期待流亡的分离主义领导人普伊格德蒙回国，他将受到支持者英雄式欢迎，但并非所有人都欢迎他归来。",
+     "body_en": "Catalonia is awaiting the return of exiled separatist leader Carles Puigdemont. Supporters plan a hero's welcome, though not everyone welcomes his homecoming.",
+     "ctx": "普伊格德蒙因2017年加泰罗尼亚独立公投事件长期流亡海外，其去留一直是西班牙政治的敏感议题。",
+     "ctx_en": "Puigdemont has lived abroad since the 2017 Catalan independence referendum, and his status has long been a sensitive issue in Spanish politics.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Catalonia",
+      "Puigdemont",
+      "Spain"
+     ],
+     "topics": [
+      "选举与政党"
+     ],
+     "thread": "西班牙大选",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "普伊格德蒙"
+      },
+      {
+       "type": "国家",
+       "name": "西班牙"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Al Jazeera",
+       "u": "https://www.aljazeera.com/news/2026/12/11/spain-braces-for-the-return-of-exiled-separatist-leader-carles-puigdemont?traffic_source=rss"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "us",
+   "name": "美国",
+   "nameEn": "United States",
+   "en": "UNITED STATES",
+   "tz": "America/New_York",
+   "tzLabel": "华盛顿",
+   "tzLabelEn": "Washington",
+   "items": [
+    {
+     "zh": "英伟达走私丑闻升级，国会议员称「反间谍灾难」",
+     "en": "Nvidia scandal escalates; lawmakers call it a 'counterintelligence catastrophe'",
+     "body": "黄仁勋在众议院情报委员会闭门听证会上作证，议员称他的说法留下更多疑问。此前他承认公司AI芯片被走私到中国。英伟达称将改变销售模式，对部分海外AI系统保留所有权以追踪使用者，并把黄仁勋薪酬降至1美元。多项联邦和州调查正在进行。",
+     "body_en": "Jensen Huang testified in a closed House Intelligence Committee hearing, and members said his account raised more questions than it answered. He had earlier admitted the company's AI chips were smuggled into China. Nvidia says it will change its sales model, keeping ownership of some systems abroad to track users, and cut Huang's pay to $1. Several federal and state investigations are under way.",
+     "ctx": "美国对华先进芯片出口管制长期依赖企业合规。这次事件让国会重新审视管制能否有效执行，也影响盟友对美国政策的看法。",
+     "ctx_en": "US export controls on advanced chips to China rely heavily on corporate compliance. The scandal has Congress re-examining enforcement and shapes how allies view US policy.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Nvidia",
+      "export controls",
+      "Congress"
+     ],
+     "topics": [
+      "科技竞争",
+      "法治与监管"
+     ],
+     "thread": "中美科技博弈",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "黄仁勋"
+      },
+      {
+       "type": "机构",
+       "name": "英伟达"
+      },
+      {
+       "type": "机构",
+       "name": "美国众议院情报委员会"
+      }
+     ],
+     "sources": [
+      {
+       "n": "NPR",
+       "u": "https://www.npr.org/2026/12/10/nx-s1-6070743/nvidia-jensen-huang-house-intelligence-hearing"
+      },
+      {
+       "n": "BBC News",
+       "u": "https://www.bbc.co.uk/news/articles/cmglr31p7w87o?at_medium=RSS&at_campaign=rss"
+      },
+      {
+       "n": "Deutsche Welle",
+       "u": "https://www.dw.com/en/us-lawmakers-blast-nvidia-as-it-outlines-new-chip-controls/a-80196000?maca=en-rss-en-all-1573-rdf"
+      }
+     ]
+    },
+    {
+     "zh": "特朗普政府取消美国律师协会的法学院认证资格",
+     "en": "Trump administration strips ABA of authority to accredit law schools",
+     "body": "美国教育部称，律师协会（ABA）缺乏独立性，且未遵守联邦法律，因此取消其认证法学院的权力。",
+     "body_en": "The US Department of Education says the American Bar Association lacks independence and has not complied with federal law, and has removed its authority to accredit law schools.",
+     "ctx": "ABA认证与多数州的律师资格考试资格挂钩，因此这一决定会影响法律教育体系。",
+     "ctx_en": "ABA accreditation is tied to bar-exam eligibility in most states, so the decision could reshape legal education.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "ABA",
+      "accreditation",
+      "Education Department"
+     ],
+     "topics": [
+      "法治与监管",
+      "教育与学生"
+     ],
+     "thread": "美国白宫人事",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "美国律师协会"
+      },
+      {
+       "type": "机构",
+       "name": "美国教育部"
+      }
+     ],
+     "sources": [
+      {
+       "n": "NPR",
+       "u": "https://www.npr.org/2026/12/10/nx-s1-6071683/trump-administration-strips-abas-authority-to-accredit-law-schools"
+      }
+     ]
+    },
+    {
+     "zh": "参议员追问伊朗早期袭击致6名美军死亡事件",
+     "en": "Senators press nominee over early Iranian attack that killed six US soldiers",
+     "body": "在陆军中将帕特里克·弗兰克的参议院任命听证会上，议员就他此前监督职责期间发生的科威特袭击提出尖锐问题。该袭击造成6名美军死亡。",
+     "body_en": "At the Senate confirmation hearing for Lt. Gen. Patrick Frank, lawmakers pressed him on the Iranian attack in Kuwait that killed six US service members during his earlier oversight role.",
+     "ctx": "这起袭击发生在美伊冲突早期，国会一直在追问防护与预警是否到位。",
+     "ctx_en": "The attack came early in the US-Iran conflict, and Congress has been asking whether protection and warning were adequate.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Iran",
+      "Kuwait",
+      "Senate hearing"
+     ],
+     "topics": [
+      "安全与冲突"
+     ],
+     "thread": "伊朗战争",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "帕特里克·弗兰克"
+      },
+      {
+       "type": "国家",
+       "name": "伊朗"
+      }
+     ],
+     "sources": [
+      {
+       "n": "NPR",
+       "u": "https://www.npr.org/2026/12/10/nx-s1-6071867/sharp-questions-from-lawmakers-on-early-iranian-attack-that-killed-6-u-s-soldiers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cn",
+   "name": "中国",
+   "nameEn": "China",
+   "en": "CHINA · 外交 / 投资 / 政策",
+   "tz": "Asia/Shanghai",
+   "tzLabel": "北京",
+   "tzLabelEn": "Beijing",
+   "items": [
+    {
+     "zh": "法国外长访华，中方呼吁欧洲以谈判解决贸易争端",
+     "en": "French foreign minister in Beijing; China urges Europe to settle trade disputes by talks",
+     "body": "王毅在北京与法国外长巴罗会谈，再次呼吁欧洲通过谈判解决贸易分歧，维护双边关系稳定。法方警告对华贸易逆差「不可持续」。本周德国外长瓦德富尔、波兰总理图斯克（带40多名企业家）也先后访华，欧洲官员在G20前密集来京。",
+     "body_en": "Wang Yi met French Foreign Minister Jean-Noel Barrot in Beijing and again urged Europe to resolve trade disputes through negotiation to keep ties stable. France warned that its trade deficit with China is 'unsustainable'. German FM Wadephul and Polish PM Tusk, with over 40 business leaders, also visited this week, in a rush of European diplomacy ahead of the G20.",
+     "ctx": "欧盟对华贸易逆差扩大，欧洲在关税、补贴和市场准入问题上与北京摩擦不断，同时又想保持经贸往来。",
+     "ctx_en": "The EU's trade deficit with China has widened, and friction over tariffs, subsidies and market access continues while Europe wants to keep trade flowing.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Wang Yi",
+      "France",
+      "EU-China trade"
+     ],
+     "topics": [
+      "中欧关系",
+      "贸易与关税",
+      "中国外交"
+     ],
+     "thread": "中欧经贸博弈",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "王毅"
+      },
+      {
+       "type": "人物",
+       "name": "巴罗"
+      },
+      {
+       "type": "国家",
+       "name": "法国"
+      },
+      {
+       "type": "国家",
+       "name": "中国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/diplomacy/article/3377694/china-urges-europe-negotiate-over-trade-france-warns-unsustainable-deficit"
+      },
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/diplomacy/article/3377613/china-draws-european-officials-seeking-trade-deals-and-voice-ahead-g20"
+      }
+     ]
+    },
+    {
+     "zh": "习近平将赴迈阿密出席G20，特朗普称将延长贸易休战",
+     "en": "Xi to attend Miami G20; Trump says trade truce will be extended",
+     "body": "外交部宣布习近平将于12月13日至16日赴美出席G20峰会并发表演讲，阐述中方对促进经济增长的立场。特朗普说，将把1月10日到期的贸易休战延长。消息人士称，双方在军事危机沟通协议上仍在磋商，但迈阿密会晤难以达成共识。",
+     "body_en": "Beijing says Xi will travel to the US for the G20 on Dec 13-16 and give a speech on China's position on growth. Trump says the trade truce, due to expire Jan 10, will be extended. Sources say a military crisis communication deal is still being drafted but unlikely to be agreed in Miami.",
+     "ctx": "中美去年以来靠阶段性休战维持相对稳定。一位美国资深外交官警告，两国国内政治变化可能破坏这种平静。",
+     "ctx_en": "The two sides have kept relative calm through temporary truces. A veteran US diplomat warns that shifting domestic politics could undermine it.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Xi-Trump",
+      "G20",
+      "trade truce"
+     ],
+     "topics": [
+      "中国外交",
+      "贸易与关税"
+     ],
+     "thread": "中美元首会晤",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "习近平"
+      },
+      {
+       "type": "人物",
+       "name": "特朗普"
+      },
+      {
+       "type": "人物",
+       "name": "毛宁"
+      }
+     ],
+     "sources": [
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/diplomacy/article/3377716/china-confirms-xi-jinping-will-travel-miami-g20-summit-latest-donald-trump-meeting"
+      },
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/us/economy-trade-business/article/3377639/trump-says-us-will-extend-china-trade-truce-ahead-g20-meeting-xi-miami"
+      },
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/military/article/3377543/china-us-unlikely-reach-miami-consensus-military-crisis-communication-sources-say"
+      }
+     ]
+    },
+    {
+     "zh": "美国共和党议员警告：对华生物技术投资限制过宽或伤及美国患者",
+     "en": "US Republican warns broad China biotech curbs could hurt American patients",
+     "body": "一位曾提出限制美国对华投资立法的共和党议员警告，过宽的生物技术投资限制可能延迟美国人获得新疗法，并削弱美国竞争力，呼吁保留有益的制药合作。",
+     "body_en": "A Republican lawmaker who sponsored legislation restricting US investment in China warned that overly broad biotech curbs could delay Americans' access to new treatments and weaken US competitiveness, urging that useful pharma partnerships be preserved.",
+     "ctx": "美国近年收紧对华敏感技术投资，生物技术正成为新的争论领域。",
+     "ctx_en": "The US has tightened rules on investment in sensitive Chinese technology, and biotech is becoming a new area of debate.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "biotech",
+      "outbound investment",
+      "US-China"
+     ],
+     "topics": [
+      "对外投资与资本流动",
+      "科技竞争"
+     ],
+     "thread": "中国对外投资动向",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "美国国会"
+      },
+      {
+       "type": "国家",
+       "name": "中国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "SCMP",
+       "u": "https://www.scmp.com/news/china/diplomacy/article/3377652/china-biotech-curbs-could-hurt-us-patients-republican-lawmaker-warns"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "name": "AI 治理与伦理",
+   "nameEn": "AI Governance",
+   "en": "AI GOVERNANCE",
+   "tz": "",
+   "tzLabel": "全球",
+   "tzLabelEn": "Global",
+   "items": [
+    {
+     "zh": "英国在G20前公布AI安全标准草案，寻求中美达成共识",
+     "en": "Britain publishes draft AI safety standards before G20, seeks US-China accord",
+     "body": "英国在G20会谈前公布AI安全标准草案，并寻求推动美国和中国就AI安全达成协议。",
+     "body_en": "Britain has published draft AI safety standards ahead of the G20 talks and is seeking an AI safety accord between the US and China.",
+     "ctx": "各国AI安全规则分歧明显，英国一直试图在大国之间扮演桥梁角色。",
+     "ctx_en": "Countries differ widely on AI safety rules, and Britain has tried to act as a bridge between major powers.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "UK",
+      "AI safety",
+      "G20"
+     ],
+     "topics": [
+      "AI治理与监管",
+      "中国外交"
+     ],
+     "thread": "AI安全标准",
+     "entities": [
+      {
+       "type": "国家",
+       "name": "英国"
+      },
+      {
+       "type": "国家",
+       "name": "美国"
+      },
+      {
+       "type": "国家",
+       "name": "中国"
+      }
+     ],
+     "sources": [
+      {
+       "n": "Reuters",
+       "u": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQVTdaYjg0TWxDaklySDNNOE1HZXV1amNfd0t3NXJyMzdTUGk2WDFuRGd3RHNuZkl0dEkxTDlpZHVfWkNuMUlXME1HeC1TVkhDNVdLY1I2Z0dTODVsX010V21ZUnQwZVlWVEozYlgweUJSSURIZmRTYm9TT0pQaUxTWk5NYmVDeENoWEVMV3lDV2ZPQWVZS3NwWDRzVnRqTGxKMjIwUQ?oc=5"
+      },
+      {
+       "n": "Traders Union",
+       "u": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOSXljb2g0YWxfZW1GQUhjeXlvbmhJdlc3Yk5hMjI4aEFiNkh4LTdLM0pLSEJXdzlOLTIyTzZSMU5kUjRYX2N3V1pxS096V1U3NlowV2ZjNHVHN0dwOFp0a2ZTdkxfZEdKUXFVbURLV2RqRjZISXhlc04wRGllREY1LVVaVG9xNk1BS2diSHVCT1NaTFh5?oc=5"
+      }
+     ]
+    },
+    {
+     "zh": "特朗普称「达里奥很聪明」却拒绝AI监管，弗吉尼亚州长推出州级立法包",
+     "en": "Trump calls Amodei 'smart' but rejects AI regulation; Virginia governor unveils state package",
+     "body": "据报道，特朗普对《时代》表示Anthropic的达里奥「很聪明」，但仍反对对AI实行监管。弗吉尼亚州长斯潘伯格则公布了一揽子AI监管立法。",
+     "body_en": "Trump reportedly told TIME that Anthropic's Dario Amodei is 'smart' but still rejects AI regulation. Virginia Governor Spanberger, meanwhile, unveiled a package of AI regulation bills.",
+     "ctx": "联邦层面反对统一监管，州政府则各自立法，形成美国「联邦与州」之争。",
+     "ctx_en": "With Washington resisting broad rules, states are writing their own, creating a federal-versus-state fight.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Trump",
+      "state AI laws",
+      "regulation"
+     ],
+     "topics": [
+      "AI治理与监管"
+     ],
+     "thread": "美国AI监管之争",
+     "entities": [
+      {
+       "type": "人物",
+       "name": "特朗普"
+      },
+      {
+       "type": "人物",
+       "name": "斯潘伯格"
+      },
+      {
+       "type": "机构",
+       "name": "弗吉尼亚州"
+      }
+     ],
+     "sources": [
+      {
+       "n": "FourWeekMBA",
+       "u": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPX0hOa3JRUHc3MnM1bnFKSERaeVFqc0hZSGhBNDBvZXVaQ2RUUEQ3SnN4QktvbGV0Mll6UndNQnhuSWQ0Wktpa09OOHRwOWJvVEJlTUJKSndoTlJ5dWZZWWV4SVR2S3lfd2t4SzA1dnVZR2dXbUlYeF9PcVVUc0RRMzVBaGVRaWRtWFE?oc=5"
+      },
+      {
+       "n": "WDBJ7",
+       "u": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNYkZMNWx3NTdaZV83OFZTemtZZ0dLRENYQ3JCcE5iMWFSU19UcmI4cXc4OTIzN21POFpfTFJiYjVQLVVwSU8yQ1FQRDNMSUgtOWxhRVJnU1VTYnNhaFJEdjV3WTBoNmkxUzdYSTAwdTI3Q2JuNUZzLU9lbVdfQjc5UHdKano5UVFmX0JsUFBVcXM2eGhOakNLREFpSTY?oc=5"
+      }
+     ]
+    },
+    {
+     "zh": "湖北建立网络餐饮「互联网+AI监管」系统",
+     "en": "Hubei sets up an 'Internet+AI' oversight system for online food delivery",
+     "body": "中新网报道，湖北建立了针对网络餐饮的「互联网+AI监管」系统，用AI辅助食品安全监管。",
+     "body_en": "China News Service reports that Hubei has built an 'Internet+AI' supervision system for online food services, using AI to support food safety oversight.",
+     "ctx": "中国地方政府近年把AI用于日常监管，既提高效率，也带来数据与问责方面的新问题。",
+     "ctx_en": "Local governments in China increasingly use AI in routine regulation, which raises efficiency but also new questions about data and accountability.",
+     "why": "",
+     "why_en": "",
+     "tags": [
+      "Hubei",
+      "AI supervision",
+      "food safety"
+     ],
+     "topics": [
+      "AI治理与监管",
+      "基层治理"
+     ],
+     "thread": "基层治理",
+     "entities": [
+      {
+       "type": "机构",
+       "name": "湖北省"
+      }
+     ],
+     "sources": [
+      {
+       "n": "中国新闻网",
+       "u": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE81Mno1YXdyU3owQjFjazN4dzJqQWpwcjZXZ1RUT0Q1MkhycVNic1FuYmlXNU5oY2cyeDd5RG5Uc3hUNzN4YUpFWHlqaWwzSlg0dUttd21fYTNtLUpMQnpFSkpGSkstOGNp?oc=5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "podcast": {
+  "zh": [
+   {
+    "s": "A",
+    "t": "这里是Dawn晨讯，今天是2026年12月11日，星期五。习近平将于12月13日至16日赴美国迈阿密，出席二十国集团峰会。他将在会上发表演讲，阐述中方对促进经济增长的立场。特朗普表示，将延长1月10日到期的中美贸易休战。消息人士称，双方仍在起草军事危机沟通协议，但迈阿密会晤难以就此达成共识。"
+   },
+   {
+    "s": "B",
+    "t": "中美两国过去一年主要靠阶段性休战维持相对稳定。一位美国资深外交官警告，两国国内政治变化可能打破这种平静。"
+   },
+   {
+    "s": "A",
+    "t": "法国外长巴罗访问北京，与王毅会谈。王毅再次呼吁欧洲通过谈判解决贸易分歧，维护双边关系稳定。法方警告，法国对华贸易逆差不可持续。本周，德国外长瓦德富尔和波兰总理图斯克也先后访华，图斯克还带来了40多名企业家。"
+   },
+   {
+    "s": "B",
+    "t": "欧盟对华贸易逆差不断扩大，关税、补贴和市场准入问题持续引发摩擦，而欧洲仍希望保持经贸往来。"
+   },
+   {
+    "s": "A",
+    "t": "英伟达芯片走私丑闻在美国国会持续发酵。黄仁勋在众议院情报委员会的闭门听证会上作证，议员称他的说法留下更多疑问。英伟达表示将改变销售模式，并把黄仁勋的薪酬降至1美元。英国在二十国集团会议前公布了人工智能安全标准草案，并寻求推动中美达成共识。"
+   },
+   {
+    "s": "B",
+    "t": "美国对华先进芯片出口管制长期依赖企业合规，这次事件让国会重新审视管制能否有效执行。多项联邦和州调查仍在进行。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是比利时。欧洲媒体报道，西班牙国内的政治僵局让欧盟预算峰会陷入停滞，布鲁塞尔方面颇感意外。西班牙目前由看守政府执政，被视为预算谈判的障碍。"
+   },
+   {
+    "s": "B",
+    "t": "欧盟长期预算需要全体成员国一致同意，任何一国的国内政治变动都可能拖慢进度，预算规模还关系到对乌克兰的援助安排。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是德国与欧洲。德国首位来自选择党的州总理，首次出席联邦与各州领导人会议，引发抗议和分歧。他在会上挑战主流政党对选择党的防火墙。他还在乌克兰援助问题上，与总理默茨及外长发生争执。"
+   },
+   {
+    "s": "B",
+    "t": "主流政党长期拒绝与选择党合作，这一做法被称为防火墙。选择党在东部州势力增强，使这一原则面临压力。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是国际市场。受人工智能泡沫和利率担忧影响，亚洲股市大幅下挫。台湾和韩国领跌，两地基准指数均下跌百分之五点三。"
+   },
+   {
+    "s": "B",
+    "t": "台湾和韩国股市的权重股多为芯片和人工智能供应链企业，对美国科技股情绪和资本流向格外敏感。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是美国。美国教育部表示，美国律师协会缺乏独立性，且未遵守联邦法律，因此取消了它认证法学院的权力。"
+   },
+   {
+    "s": "B",
+    "t": "美国律师协会的认证与多数州的律师资格考试挂钩，这一决定可能重塑法律教育体系。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是中国。一位曾提出限制美国对华投资立法的共和党议员警告，过宽的生物技术投资限制可能延迟美国人获得新疗法，并削弱美国竞争力。他呼吁保留有益的制药合作。"
+   },
+   {
+    "s": "B",
+    "t": "美国近年收紧对华敏感技术投资，生物技术正成为新的争论领域。"
+   },
+   {
+    "s": "A",
+    "t": "接下来是人工智能治理。弗吉尼亚州长斯潘伯格公布了一揽子人工智能监管立法。与此同时，据时代杂志报道，特朗普称Anthropic公司的达里奥很聪明，但仍反对对人工智能实行监管。"
+   },
+   {
+    "s": "B",
+    "t": "联邦层面反对统一监管，各州则自行立法，美国正在形成联邦与州之间的较量。"
+   },
+   {
+    "s": "A",
+    "t": "这里是Dawn晨讯，明天同一时间，我们再见。"
+   }
+  ],
+  "en": [
+   {
+    "s": "A",
+    "t": "This is Dawn Daily Wire for Friday, December 11, 2026. Xi Jinping will travel to Miami from December 13 to 16 to attend the G20 summit, and he will give a speech on China's position on economic growth. Trump says the US will extend the China trade truce, which expires on January 10. Sources say a military crisis communication deal is still being drafted, but it is unlikely to be agreed in Miami."
+   },
+   {
+    "s": "B",
+    "t": "Relative calm between Washington and Beijing has rested on a series of temporary truces. A veteran US diplomat warns that shifting domestic politics could break that calm."
+   },
+   {
+    "s": "A",
+    "t": "French Foreign Minister Jean-Noel Barrot visited Beijing and met Wang Yi. Wang again urged Europe to settle trade disputes through negotiation. France warned that its trade deficit with China is unsustainable. German Foreign Minister Wadephul and Polish Prime Minister Tusk also visited this week, with Tusk bringing more than 40 business leaders."
+   },
+   {
+    "s": "B",
+    "t": "The EU's trade deficit with China has widened, and disputes over tariffs, subsidies and market access keep flaring. Europe still wants trade to keep flowing."
+   },
+   {
+    "s": "A",
+    "t": "The Nvidia chip smuggling scandal keeps growing in Congress. Jensen Huang testified at a closed House Intelligence Committee hearing, and lawmakers said his account raised more questions than it answered."
+   },
+   {
+    "s": "A",
+    "t": "Nvidia says it will change its sales model and cut Huang's pay to one dollar. Britain, meanwhile, has published draft AI safety standards ahead of the G20 talks, and it wants the US and China to reach an accord on AI safety."
+   },
+   {
+    "s": "B",
+    "t": "US export controls on advanced chips depend heavily on companies following the rules, so Congress is re-examining whether enforcement works. Several federal and state investigations are still under way."
+   },
+   {
+    "s": "A",
+    "t": "Now to Belgium. European outlets report that Spain's political deadlock has stalled the EU budget summit, catching Brussels off guard. Spain is run by a caretaker government, which is described as an obstacle in the budget talks."
+   },
+   {
+    "s": "B",
+    "t": "The EU's long-term budget needs unanimity among member states, and its size also shapes aid plans for Ukraine."
+   },
+   {
+    "s": "A",
+    "t": "Now to Germany and Europe. Germany's first state premier from the Alternative for Germany, or AfD, attended a federal-state leaders' meeting for the first time, drawing protests and divisions. He challenged the mainstream parties' firewall against the AfD, and he clashed with Chancellor Merz and the foreign minister over aid to Ukraine."
+   },
+   {
+    "s": "B",
+    "t": "Mainstream parties have long refused to cooperate with the AfD, and its rise in eastern states is putting that principle under strain."
+   },
+   {
+    "s": "A",
+    "t": "Now to world markets. Asian stocks fell sharply on worries about AI valuations and interest rates. Taiwan and South Korea led the sell-off, with both benchmark indexes down 5.3 percent."
+   },
+   {
+    "s": "B",
+    "t": "Their indexes are heavy in chip and AI supply-chain companies, so they react strongly to US tech sentiment and capital flows."
+   },
+   {
+    "s": "A",
+    "t": "Now to the United States. The Education Department says the American Bar Association lacks independence and has not complied with federal law. As a result, the ABA has lost its authority to accredit law schools."
+   },
+   {
+    "s": "B",
+    "t": "ABA accreditation is tied to bar exam eligibility in most states, so the decision could reshape legal education."
+   },
+   {
+    "s": "A",
+    "t": "Now to China. A Republican lawmaker who sponsored legislation limiting US investment in China warned that overly broad biotech curbs could delay Americans' access to new treatments. He urged that useful pharmaceutical partnerships be preserved."
+   },
+   {
+    "s": "B",
+    "t": "Washington has tightened rules on investment in sensitive Chinese technology, and biotech is becoming a new front in that debate."
+   },
+   {
+    "s": "A",
+    "t": "Now to AI governance. Virginia Governor Spanberger unveiled a package of AI regulation bills. Meanwhile, Trump reportedly told TIME that Anthropic's Dario Amodei is smart, but he still opposes AI regulation."
+   },
+   {
+    "s": "B",
+    "t": "With Washington resisting broad rules, states are writing their own, setting up a federal-versus-state fight."
+   },
+   {
+    "s": "A",
+    "t": "That's Dawn Daily Wire. We'll be back tomorrow at the same time."
+   }
+  ]
+ },
+ "culture": [
+  {
+   "key": "2026-12-24:Christmas Eve",
+   "date": "2026-12-24",
+   "en": "Christmas Eve",
+   "zh": "平安夜",
+   "countries": [
+    "BE",
+    "DE",
+    "FR",
+    "GB",
+    "US"
+   ],
+   "public": false,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国",
+    "英国",
+    "美国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France",
+    "UK",
+    "US"
+   ]
+  },
+  {
+   "key": "2026-12-25:Christmas Day",
+   "date": "2026-12-25",
+   "en": "Christmas Day",
+   "zh": "圣诞节",
+   "countries": [
+    "BE",
+    "DE",
+    "FR",
+    "GB",
+    "US"
+   ],
+   "public": true,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国",
+    "英国",
+    "美国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France",
+    "UK",
+    "US"
+   ]
+  },
+  {
+   "key": "2026-12-26:Boxing Day",
+   "date": "2026-12-26",
+   "en": "Boxing Day",
+   "zh": "节礼日",
+   "countries": [
+    "GB"
+   ],
+   "public": true,
+   "countries_zh": [
+    "英国"
+   ],
+   "countries_en": [
+    "UK"
+   ]
+  },
+  {
+   "key": "2026-12-26:Second Day of Christmas",
+   "date": "2026-12-26",
+   "en": "Second Day of Christmas",
+   "zh": "圣诞节第二天",
+   "countries": [
+    "DE"
+   ],
+   "public": true,
+   "countries_zh": [
+    "德国"
+   ],
+   "countries_en": [
+    "Germany"
+   ]
+  },
+  {
+   "key": "2026-12-28:Boxing Day (day off)",
+   "date": "2026-12-28",
+   "en": "Boxing Day",
+   "zh": "节礼日",
+   "countries": [
+    "GB"
+   ],
+   "public": true,
+   "countries_zh": [
+    "英国"
+   ],
+   "countries_en": [
+    "UK"
+   ]
+  },
+  {
+   "key": "2026-12-31:New Year's Eve",
+   "date": "2026-12-31",
+   "en": "New Year's Eve",
+   "zh": "跨年夜",
+   "countries": [
+    "BE",
+    "DE",
+    "FR",
+    "GB",
+    "US",
+    "CN"
+   ],
+   "public": false,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国",
+    "英国",
+    "美国",
+    "中国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France",
+    "UK",
+    "US",
+    "China"
+   ]
+  },
+  {
+   "key": "2027-01-01:New Year's Day",
+   "date": "2027-01-01",
+   "en": "New Year's Day",
+   "zh": "元旦",
+   "countries": [
+    "BE",
+    "DE",
+    "FR",
+    "GB",
+    "CN",
+    "US"
+   ],
+   "public": true,
+   "countries_zh": [
+    "比利时",
+    "德国",
+    "法国",
+    "英国",
+    "中国",
+    "美国"
+   ],
+   "countries_en": [
+    "Belgium",
+    "Germany",
+    "France",
+    "UK",
+    "China",
+    "US"
+   ]
+  }
+ ],
+ "greeting": "brief-2026-12-11-greeting-zh.mp3",
+ "greeting_en": "brief-2026-12-11-greeting-en.mp3",
+ "footer": "本期由 AI 根据各家新闻源整理,摘要为转述,细节以原文为准。",
+ "footer_en": "Compiled with AI from public news feeds. Summaries are paraphrased; check the original articles for detail.",
+ "audio": {
+  "zh": "brief-2026-12-11-zh.mp3",
+  "en": "brief-2026-12-11-en.mp3"
+ }
+}</script>
+<!-- BRIEF-DATA:END -->
+
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('brief-data').textContent);
+  var $ = function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function rich(s){return esc(s).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>')}
+  var UI = {
+    zh:{top:'今天最该知道的三件事',ag:'接下来要盯的日程',today:' 今天',ctx:'前情提要 · BACKGROUND',src:'来源',deskPlay:'▶ 只听这一版',
+        play:'▶ 朗读全部',pause:'❚❚ 暂停',resume:'▶ 继续',stop:'停止',rate:'语速',idle:'点击朗读,用电脑自带的语音播报全部内容',
+        reading:'正在朗读',stopped:'已停止。点击朗读重新开始',edition:'每日 07:00 布鲁塞尔时间更新',at:'出刊时 ',
+        foot:'本期由 AI 根据各家新闻源整理,摘要为转述,细节以原文为准。朗读使用你设备自带的语音;用 Edge 打开时中英文语音最自然。'},
+    en:{top:'Three things to know today',ag:'Coming up',today:' today',ctx:'BACKGROUND · 前情提要',src:'Sources',deskPlay:'▶ Play this desk',
+        play:'▶ Read all',pause:'❚❚ Pause',resume:'▶ Resume',stop:'Stop',rate:'Speed',idle:'Press play to hear the whole brief with your device voices',
+        reading:'Now reading',stopped:'Stopped. Press play to start again',edition:'Updated daily at 07:00 Brussels time',at:'At press time ',
+        foot:'Compiled with AI from public news feeds. Summaries are paraphrased; check the original articles for detail. Read-aloud uses your device voices; Edge has the most natural ones.'}
+  };
+  var mode='both';
+  try{var m=localStorage.getItem('brief-lang'); if(m==='zh'||m==='en'||m==='both') mode=m;}catch(e){}
+  var ed = new Date(D.editionTime);
+  function hm(tz){try{return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tz}).format(ed)}catch(e){return '--:--'}}
+
+  function cultureHtml(L, showZh, showEn){
+    var C=D.culture||[]; if(!C.length) return '';
+    var en=mode==='en', t0=new Date(D.edition+'T12:00:00');
+    var wdz=['周日','周一','周二','周三','周四','周五','周六'], wde=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    function md(iso){return iso.slice(5)}
+    var h='<section class="desk" id="culture"><div class="desk-head"><h2>'+(en?'Holidays':'节日与假期')+'<small>HOLIDAYS · '+(en?'NEXT 3 WEEKS':'未来三周')+'</small></h2>'+
+      ''+'</div><div class="cult-list">';
+    C.forEach(function(x,i){
+      var d=new Date(x.date+'T12:00:00'), days=Math.round((d-t0)/864e5);
+      var rel = days===0?(en?'today':'今天'):days===1?(en?'tomorrow':'明天'):(en?'in '+days+' days':days+' 天后');
+      var when='<div class="when">'+md(x.date)+(x.end?'~'+md(x.end):'')+'<small>'+(en?wde[d.getDay()]:wdz[d.getDay()])+' · <span class="'+(days<=2?'soon':'')+'">'+rel+'</span></small></div>';
+      var nmMain = en? x.en : x.zh, nmAlt = en? x.zh : x.en;
+      var ccs=(en?x.countries_en:x.countries_zh)||x.countries||[];
+      var body='';
+      if(showZh&&x.intro) body+='<p>'+esc(x.intro)+'</p>';
+      if(showEn&&x.intro_en) body+='<p lang="en" class="en-p'+(showZh?' sub':'')+'">'+esc(x.intro_en)+'</p>';
+      var tip='';
+      if(showZh&&x.tips) tip+='<div>'+esc(x.tips)+'</div>';
+      if(showEn&&x.tips_en) tip+='<div lang="en" class="en-p'+(showZh?' sub':'')+'">'+esc(x.tips_en)+'</div>';
+      h+='<article class="hol" id="h-'+i+'">'+when+'<div class="what"><div class="name">'+esc(nmMain)+(nmAlt&&nmAlt!==nmMain?'<span class="alt">'+esc(nmAlt)+'</span>':'')+'</div>'+
+        '<div class="meta">'+(x.public?'<span class="off">'+(en?'Public holiday':'法定假日')+'</span>':'')+ccs.map(function(c){return '<span class="cc">'+esc(c)+'</span>'}).join('')+'</div>'+
+        body+(tip?'<div class="tip"><b>'+(en?'Tip':'实用提示')+'</b> '+tip+'</div>':'')+'</div></article>';
+    });
+    return h+'</div></section>';
+  }
+
+  function render(){
+    var L = UI[mode==='en'?'en':'zh'], showZh = mode!=='en', showEn = mode!=='zh';
+    document.documentElement.lang = mode==='en'?'en':'zh-CN';
+    document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed', b.dataset.lang===mode)});
+    var dt=new Date(D.edition+'T12:00:00');
+    var wk = mode==='en' ? dt.toLocaleDateString('en-GB',{weekday:'long'}) : '星期'+['日','一','二','三','四','五','六'][dt.getDay()];
+    $('dateline').textContent = D.edition.replace(/-/g,' · ')+'  '+wk+'  ·  '+L.edition;
+    var zones=[['布鲁塞尔','Brussels','Europe/Brussels'],['伦敦','London','Europe/London'],['华盛顿','Washington','America/New_York'],['北京','Beijing','Asia/Shanghai']];
+    $('clocks').innerHTML = L.at + zones.map(function(z){return (mode==='en'?z[1]:z[0])+' <b>'+hm(z[2])+'</b>'}).join('  ');
+    $('top-h').textContent=L.top; $('ag-h').textContent=L.ag;
+    $('top').innerHTML = D.top.map(function(t,i){
+      var en=(D.top_en||[])[i]||'';
+      return '<li><div>'+(showZh?'<span>'+esc(t)+'</span>':'')+(showEn&&en?'<span class="en-line'+(showZh?' sub':'')+'" lang="en">'+esc(en)+'</span>':'')+'</div></li>'}).join('');
+    var todayMD=D.edition.slice(5);
+    $('agenda').innerHTML = D.agenda.map(function(a){
+      var txt = mode==='en'?(a.en||a.t):(mode==='zh'?a.t:a.t+(a.en?'<span class="en-line sub" lang="en">'+esc(a.en)+'</span>':''));
+      if(mode!=='both') txt=esc(txt); else txt=esc(a.t)+(a.en?'<span class="en-line sub" lang="en">'+esc(a.en)+'</span>':'');
+      return '<tr'+(a.d===todayMD?' class="today"':'')+'><td class="d" data-today="'+L.today+'">'+esc(a.d)+'</td><td>'+txt+'</td></tr>'}).join('');
+    var listen = mode==='en' ? 'Listen to ' : '收听';
+    $('toc').innerHTML = '<span class="chip"><a href="#highlights">'+(mode==='en'?'Top stories':'要点')+'</a></span>' +
+      D.desks.map(function(d,di){
+        if(!d.items.length) return '';
+        var nm = esc(mode==='en'?(d.nameEn||d.name):d.name);
+        return '<span class="chip" data-chip="'+di+'"><a href="#'+d.id+'">'+nm+'<small>'+d.items.length+'</small></a>'+
+          '</span>'}).join('');
+    var C=D.culture||[];
+    if(C.length){var cn=mode==='en'?'Holidays':'节日';
+      $('toc').innerHTML += '<span class="chip" data-chip="culture"><a href="#culture">'+cn+'<small>'+C.length+'</small></a>'+
+        '</span>';}
+    var html='';
+    D.desks.forEach(function(d,di){
+      var nm = mode==='en'?(d.nameEn||d.name):d.name, tzl = mode==='en'?(d.tzLabelEn||d.tzLabel):d.tzLabel;
+      html += '<section class="desk" id="'+d.id+'"><div class="desk-head"><h2>'+esc(nm)+'<small>'+esc(d.en)+'</small></h2>'+
+        '<div class="meta"><span>'+esc(tzl)+(d.tz?' '+hm(d.tz):'')+'</span></div></div>';
+      d.items.forEach(function(it,ii){
+        var h = mode==='en' ? '<h3 lang="en">'+esc(it.en)+'</h3><div class="en">'+esc(it.zh)+'</div>' : '<h3>'+esc(it.zh)+'</h3><div class="en" lang="en">'+esc(it.en)+'</div>';
+        var body='', ctx='', why='';
+        if(showZh){ body+='<p>'+esc(it.body)+'</p>'; ctx+='<div>'+esc(it.ctx)+'</div>'; if(it.why) why+='<div>'+rich(it.why)+'</div>'; }
+        if(showEn&&it.body_en){ body+='<p lang="en" class="en-p'+(showZh?' sub':'')+'">'+esc(it.body_en)+'</p>'; ctx+='<div lang="en" class="en-p'+(showZh?' sub':'')+'">'+esc(it.ctx_en)+'</div>'; if(it.why_en) why+='<div lang="en" class="en-p'+(showZh?' sub':'')+'">'+rich(it.why_en)+'</div>'; }
+        html += '<article class="item" id="i-'+di+'-'+ii+'">'+h+body+
+          '<div class="ctx"><span class="lab">'+L.ctx+'</span>'+ctx+'</div>'+
+          (why?'<div class="why">'+why+'</div>':'')+
+          '<div class="tags">'+it.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>'+
+          '<div class="src">'+L.src+' '+it.sources.map(function(s){return '<a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(s.n)+'</a>'}).join('')+'</div></article>';
+      });
+      html+='</section>';
+    });
+    html += cultureHtml(L, showZh, showEn);
+    $('desks').innerHTML=html;
+    $('foot').textContent = (mode==='en' ? (D.footer_en!=null?D.footer_en:L.foot) : (D.footer!=null?D.footer:L.foot));
+  }
+
+  /* ---------- podcast player ---------- */
+  var A = D.audio || {}, podLang = null;
+  function curPod(){ var l = podLang || (mode==='en' ? 'en' : 'zh'); return A[l] ? l : (A.zh ? 'zh' : (A.en ? 'en' : null)); }
+  function podFile(){ var l = curPod(); return l ? A[l] : null; }
+  document.querySelectorAll('#pod-lang button').forEach(function(b){b.addEventListener('click',function(){ podLang=b.dataset.pl; setPlayer(); })});
+  function setPlayer(){
+    var f=podFile(), el=$('pod');
+    $('pod-lang').hidden = !(A.zh && A.en);
+    document.querySelectorAll('#pod-lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.pl===curPod()); });
+    if(!f){ $('player').hidden=true; document.body.style.paddingBottom='24px'; return; }
+    $('player').hidden=false;
+    $('pl-label').textContent = mode==='en' ? "Today's show" : '今日播客';
+    if(el.getAttribute('src')!==f) el.setAttribute('src', f);
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){
+    if(mode===b.dataset.lang) return; mode=b.dataset.lang; podLang=null;
+    try{localStorage.setItem('brief-lang',mode)}catch(e){} render(); setPlayer();
+  })});
+  render(); setPlayer();
+})();
+</script>
+
+</body>
+</html>
